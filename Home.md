@@ -7,9 +7,9 @@ Oracle e MySQL durante automações de testes.
 
 - [[Instalação e início rápido]]
 - [[Configuração por ambiente]]
-- [[API e exemplos de CRUD]]
+- [[Exemplos de CRUD]]
 - [[Múltiplas conexões e bases]]
-- [[RestAssured e validação no banco]]
+- [[Validação no banco]]
 - [[Erros e solução de problemas]]
 
 Para a documentação resumida, consulte o [README do projeto](https://github.com/raialmeida/mindqa-db-commons#readme).
