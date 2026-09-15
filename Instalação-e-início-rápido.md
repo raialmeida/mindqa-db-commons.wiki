@@ -11,8 +11,82 @@ Adicione a dependência ao projeto de automação:
 </dependency>
 ```
 
+<details>
+<summary>Outros gerenciadores de dependência</summary>
+
+Escolha o formato correspondente ao gerenciador usado no seu projeto. Os blocos
+abaixo usam a versão `2.0.0` e escopo de testes.
+
+<details>
+<summary>Gradle</summary>
+
+```groovy
+testImplementation 'io.github.raialmeida:qa-database-utils:2.0.0'
+```
+</details>
+
+<details>
+<summary>SBT</summary>
+
+```scala
+libraryDependencies += "io.github.raialmeida" % "qa-database-utils" % "2.0.0" % Test
+```
+</details>
+
+<details>
+<summary>Mill</summary>
+
+```scala
+def ivyDeps = Agg(
+  ivy"io.github.raialmeida:qa-database-utils:2.0.0"
+)
+```
+</details>
+
+<details>
+<summary>Ivy</summary>
+
+```xml
+<dependency org="io.github.raialmeida"
+            name="qa-database-utils"
+            rev="2.0.0"
+            conf="test" />
+```
+</details>
+
+<details>
+<summary>Grape</summary>
+
+```groovy
+@Grab(group='io.github.raialmeida', module='qa-database-utils', version='2.0.0')
+```
+</details>
+
+<details>
+<summary>Leiningen</summary>
+
+```clojure
+:dependencies [[io.github.raialmeida/qa-database-utils "2.0.0"]]
+```
+</details>
+
+<details>
+<summary>Buildr</summary>
+
+```ruby
+test.with _('io.github.raialmeida:qa-database-utils:jar:2.0.0')
+```
+</details>
+
+</details>
+
 Crie `src/test/resources/database.properties` no projeto consumidor e defina uma
-conexão padrão. A biblioteca abre e fecha uma conexão por operação.
+conexão padrão. Esse é o arquivo carregado automaticamente quando nenhum seletor
+de ambiente é informado. A biblioteca abre e fecha uma conexão por operação.
+
+Você pode manter todas as conexões no mesmo arquivo. O valor de
+`DB_DEFAULT_CONNECTION` define qual delas será usada pelos métodos estáticos.
+As outras ficam disponíveis por `DatabaseService.connection("nome")`.
 
 ```properties
 DB_DEFAULT_CONNECTION=postgresql
@@ -21,6 +95,82 @@ POSTGRESQL_PORT=5432
 POSTGRESQL_USER=qa_user
 POSTGRESQL_PASS=senha
 POSTGRESQL_NAME=qa_database
+
+SQLSERVER_HOST=localhost
+SQLSERVER_PORT=1433
+SQLSERVER_USER=qa_user
+SQLSERVER_PASS=senha
+SQLSERVER_NAME=qa_database
+
+MYSQL_HOST=localhost
+MYSQL_PORT=3306
+MYSQL_USER=qa_user
+MYSQL_PASS=senha
+MYSQL_NAME=qa_database
+
+ORACLE_HOST=localhost
+ORACLE_PORT=1521
+ORACLE_USER=qa_user
+ORACLE_PASS=senha
+ORACLE_NAME=FREEPDB1
+```
+
+Nesse exemplo, as chamadas estáticas usam PostgreSQL. Para trocar o padrão, altere
+`DB_DEFAULT_CONNECTION` para `sqlserver`, `mysql` ou `oracle`. Para usar as quatro
+conexões no mesmo teste, consulte [[Múltiplas conexões e bases]].
+
+## Configuração por variáveis de ambiente
+
+Também é possível configurar uma conexão exportando as variáveis no mesmo terminal
+que executará o Maven. Neste caso, não é necessário criar um arquivo `.properties`:
+
+```bash
+export DB_TYPE=postgres
+export DB_HOST=localhost
+export DB_PORT=5432
+export DB_USER=qa_user
+export DB_PASS=senha
+export DB_NAME=qa_database
+
+mvn test
+```
+
+As variáveis de ambiente têm prioridade sobre os valores do arquivo. Para vários
+servidores simultâneos, use conexões nomeadas conforme a página de configuração.
+
+### Várias conexões por variáveis de ambiente
+
+Quando o arquivo contém várias conexões, cada variável com prefixo de banco altera
+somente aquele destino.
+
+```bash
+export DB_DEFAULT_CONNECTION=postgresql
+export POSTGRESQL_PORT=5478
+export SQLSERVER_PORT=1433
+export MYSQL_PORT=3306
+export ORACLE_PORT=1521
+```
+
+Assim, uma chamada estática usa PostgreSQL na porta `5478`:
+
+```java
+DatabaseService.select("SELECT * FROM clientes");
+```
+
+Para uma conexão nomeada, configure o prefixo do nome e selecione-o explicitamente:
+
+```bash
+export DB_CONNECTIONS_REPLICA_TYPE=postgres
+export DB_CONNECTIONS_REPLICA_HOST=replica.qa.interno
+export DB_CONNECTIONS_REPLICA_PORT=5478
+export DB_CONNECTIONS_REPLICA_USER=qa_user
+export DB_CONNECTIONS_REPLICA_PASS=senha
+export DB_CONNECTIONS_REPLICA_NAME=qa_database
+```
+
+```java
+DatabaseService.connection("replica")
+        .select("SELECT * FROM clientes");
 ```
 
 ```java
