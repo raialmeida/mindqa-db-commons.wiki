@@ -7,3 +7,55 @@ reportar o diagnóstico completo.
 
 `IllegalArgumentException` indica argumentos inválidos. `IllegalStateException`
 indica configuração ausente, inválida ou uma conexão nomeada desconhecida.
+
+## Pool de conexões e cache
+
+O pool e o cache são opcionais e permanecem desativados por padrão. A ausência
+dessas propriedades não é um erro: cada operação abre e fecha sua conexão física
+e a configuração é relida normalmente.
+
+```properties
+DB_CONFIG_CACHE_ENABLED=true
+DB_POOL_ENABLED=true
+DB_POOL_MAX_SIZE=5
+DB_POOL_CONNECTION_TIMEOUT_MS=30000
+```
+
+Para uma conexão nomeada, aplique o prefixo dela. Por exemplo:
+
+```properties
+DB_CONNECTIONS_PRINCIPAL_POOL_ENABLED=true
+DB_CONNECTIONS_PRINCIPAL_POOL_MAX_SIZE=5
+DB_CONNECTIONS_PRINCIPAL_POOL_CONNECTION_TIMEOUT_MS=30000
+```
+
+As opções de pool pertencem à conexão selecionada. `DB_POOL_*` não é herdado por
+conexões nomeadas. `DB_CONFIG_CACHE_ENABLED` controla o arquivo inteiro e é uma
+opção global.
+
+| Situação | Causa provável | Solução |
+| --- | --- | --- |
+| `SQLTransientConnectionException` ao executar uma query | Todas as conexões do pool estão ocupadas além de `POOL_CONNECTION_TIMEOUT_MS`. | Aumente `POOL_MAX_SIZE`, aumente o tempo de espera ou reduza o paralelismo dos testes. |
+| Conexões ficam abertas depois de uma query | Com pool ativo, `close()` devolve a conexão ao pool para reutilização. | É esperado. Chame `DatabaseService.closePools()` ao encerrar a suíte se quiser liberá-las antes do fim da JVM. |
+| Alteração no `.properties` não é percebida | `DB_CONFIG_CACHE_ENABLED=true` mantém o snapshot da configuração. | Execute `DatabaseService.clearConfigurationCache()` antes da próxima operação. |
+| Pool não é usado em uma conexão nomeada | As chaves foram configuradas apenas como `DB_POOL_*`. | Configure `DB_CONNECTIONS_<NOME>_POOL_*` para a conexão desejada. |
+| `IllegalArgumentException` para opções do pool | Valor inválido: booleano diferente de `true`/`false`, tamanho menor que `1` ou espera menor que `1000`. | Corrija `POOL_ENABLED`, `POOL_MAX_SIZE` ou `POOL_CONNECTION_TIMEOUT_MS`. |
+
+Ao usar pool, prefira encerrar os recursos uma vez ao término de toda a suíte:
+
+```java
+@AfterAll
+static void finalizarBanco() {
+    DatabaseService.closePools();
+    DatabaseService.clearConfigurationCache();
+}
+```
+
+Não chame `closePools()` em `@AfterEach` se a intenção for reutilizar conexões
+entre testes. Em testes paralelos, faça o fechamento somente após todas as classes
+que usam a biblioteca terminarem.
+
+O pool restaura estados JDBC usuais, como auto-commit, mas não desfaz comandos SQL
+que mudam a sessão, como `SET`, `USE` ou tabelas temporárias. Se um teste depender
+de uma sessão inteiramente nova por operação, mantenha `POOL_ENABLED=false` nessa
+conexão.

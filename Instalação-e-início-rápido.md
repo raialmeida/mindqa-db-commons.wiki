@@ -6,7 +6,7 @@ Adicione a dependência ao projeto de automação:
 <dependency>
     <groupId>io.github.raialmeida</groupId>
     <artifactId>qa-database-utils</artifactId>
-    <version>2.0.1</version>
+    <version>3.0.0</version>
     <scope>test</scope>
 </dependency>
 ```
@@ -15,13 +15,13 @@ Adicione a dependência ao projeto de automação:
 <summary>Outros gerenciadores de dependência</summary>
 
 Escolha o formato correspondente ao gerenciador usado no seu projeto. Os blocos
-abaixo usam a versão `2.0.1` e escopo de testes.
+abaixo usam a versão `3.0.0` e escopo de testes.
 
 <details>
 <summary>Gradle</summary>
 
 ```groovy
-testImplementation 'io.github.raialmeida:qa-database-utils:2.0.1'
+testImplementation 'io.github.raialmeida:qa-database-utils:3.0.0'
 ```
 </details>
 
@@ -29,7 +29,7 @@ testImplementation 'io.github.raialmeida:qa-database-utils:2.0.1'
 <summary>SBT</summary>
 
 ```scala
-libraryDependencies += "io.github.raialmeida" % "qa-database-utils" % "2.0.1" % Test
+libraryDependencies += "io.github.raialmeida" % "qa-database-utils" % "3.0.0" % Test
 ```
 </details>
 
@@ -38,7 +38,7 @@ libraryDependencies += "io.github.raialmeida" % "qa-database-utils" % "2.0.1" % 
 
 ```scala
 def ivyDeps = Agg(
-  ivy"io.github.raialmeida:qa-database-utils:2.0.1"
+  ivy"io.github.raialmeida:qa-database-utils:3.0.0"
 )
 ```
 </details>
@@ -49,7 +49,7 @@ def ivyDeps = Agg(
 ```xml
 <dependency org="io.github.raialmeida"
             name="qa-database-utils"
-            rev="2.0.1"
+            rev="3.0.0"
             conf="test" />
 ```
 </details>
@@ -58,7 +58,7 @@ def ivyDeps = Agg(
 <summary>Grape</summary>
 
 ```groovy
-@Grab(group='io.github.raialmeida', module='qa-database-utils', version='2.0.1')
+@Grab(group='io.github.raialmeida', module='qa-database-utils', version='3.0.0')
 ```
 </details>
 
@@ -66,7 +66,7 @@ def ivyDeps = Agg(
 <summary>Leiningen</summary>
 
 ```clojure
-:dependencies [[io.github.raialmeida/qa-database-utils "2.0.1"]]
+:dependencies [[io.github.raialmeida/qa-database-utils "3.0.0"]]
 ```
 </details>
 
@@ -74,7 +74,7 @@ def ivyDeps = Agg(
 <summary>Buildr</summary>
 
 ```ruby
-test.with _('io.github.raialmeida:qa-database-utils:jar:2.0.1')
+test.with _('io.github.raialmeida:qa-database-utils:jar:3.0.0')
 ```
 </details>
 

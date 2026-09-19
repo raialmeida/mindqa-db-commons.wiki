@@ -40,34 +40,34 @@ são independentes e não existe transação compartilhada entre os servidores.
 
 ## Bases diferentes na mesma conexão
 
-Use `selectInDb` ou `executeUpdateInDb` quando o servidor e as credenciais forem os
-mesmos, e se a base de destino mudar:
+Use `database(nome)` quando o servidor e as credenciais forem os mesmos, mas a
+base de destino mudar:
 
 ```java
 DatabaseClient postgres = DatabaseService.connection("postgresql");
 
-List<Map<String, Object>> clientes = postgres.selectInDb(
-        "qa_clientes", sql, id);
-List<Map<String, Object>> auditoria = postgres.selectInDb(
-        "qa_auditoria", sql, id);
+List<Map<String, Object>> clientes = postgres.database("qa_clientes")
+        .select(sql, id);
+List<Map<String, Object>> auditoria = postgres.database("qa_auditoria")
+        .select(sql, id);
 
 assertEquals(1, clientes.size());
 assertEquals(1, auditoria.size());
 assertEquals("cliente@example.com", clientes.get(0).get("email"));
 assertEquals("cliente@example.com", auditoria.get(0).get("email"));
 
-int atualizados = postgres.executeUpdateInDb(
-        "qa_clientes", "UPDATE clientes SET email = ? WHERE id = ?",
+int atualizados = postgres.database("qa_clientes").execute(
+        "UPDATE clientes SET email = ? WHERE id = ?",
         "cliente-atualizado@example.com", id);
 assertEquals(1, atualizados);
 
-List<Map<String, Object>> clienteAtualizado = postgres.selectInDb(
-        "qa_clientes", "SELECT email FROM clientes WHERE id = ?", id);
+List<Map<String, Object>> clienteAtualizado = postgres.database("qa_clientes")
+        .select("SELECT email FROM clientes WHERE id = ?", id);
 assertEquals(1, clienteAtualizado.size());
 assertEquals("cliente-atualizado@example.com", clienteAtualizado.get(0).get("email"));
 ```
 
-No Oracle, `dbName` representa o `service name` da conexão Easy Connect e não altera
+No Oracle, o nome informado em `database()` representa o `service name` da conexão Easy Connect e não altera
 o schema. No PostgreSQL e no MySQL, representa o nome do database usado na URL JDBC.
 No SQL Server, representa o database informado na propriedade `databaseName`.
 
@@ -77,13 +77,13 @@ O mesmo teste pode trocar conexão e base em cada chamada:
 
 ```java
 List<Map<String, Object>> principal = DatabaseService.connection("postgresql")
-        .selectInDb("qa_clientes", sql, id);
+        .database("qa_clientes").select(sql, id);
 List<Map<String, Object>> replica = DatabaseService.connection("sqlserver")
-        .selectInDb("qa_replica", sql, id);
+        .database("qa_replica").select(sql, id);
 List<Map<String, Object>> loja = DatabaseService.connection("mysql")
-        .selectInDb("qa_loja", sql, id);
+        .database("qa_loja").select(sql, id);
 List<Map<String, Object>> erp = DatabaseService.connection("oracle")
-        .selectInDb("FREEPDB1", sql, id);
+        .database("FREEPDB1").select(sql, id);
 ```
 
 Essa abordagem permite validar replicação, consistência entre sistemas e integrações
@@ -98,9 +98,7 @@ Use os métodos estáticos quando quiser trabalhar com a conexão padrão, habil
 String sqlUpdate = "UPDATE clientes SET nome = ? WHERE id = ?";
 
 DatabaseService.select(sql, id);
-DatabaseService.selectInDb("qa_auditoria", sql, id);
-DatabaseService.executeUpdate(sqlUpdate, nome, id);
-DatabaseService.executeUpdateInDb("qa_auditoria", sqlUpdate, nome, id);
+DatabaseService.execute(sqlUpdate, nome, id);
 ```
 
 Use `connection("nome")` quando o teste precisar escolher explicitamente um
@@ -109,12 +107,12 @@ destino. O `DatabaseClient` retornado oferece os mesmos métodos:
 ```java
 DatabaseClient banco = DatabaseService.connection("mysql");
 banco.select(sql, id);
-banco.selectInDb("qa_loja", sql, id);
-banco.executeUpdate(sqlUpdate, nome, id);
-banco.executeUpdateInDb("qa_loja", sqlUpdate, nome, id);
+banco.execute(sqlUpdate, nome, id);
+banco.database("qa_loja").select(sql, id);
+banco.database("qa_loja").execute(sqlUpdate, nome, id);
 ```
 
-`select` retorna uma lista de mapas, uma entrada por linha. `executeUpdate` retorna
+`select` retorna uma lista de mapas, uma entrada por linha. `execute` retorna
 a quantidade de linhas afetadas; valide esse valor para confirmar que o registro
 esperado foi alterado ou removido. Todos os métodos JDBC propagam a `SQLException`
 original do driver.

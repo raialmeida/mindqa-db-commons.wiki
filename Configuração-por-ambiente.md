@@ -34,3 +34,42 @@ mvn test -Ddb.env=qa
 # Seleciona um arquivo específico
 mvn test -Ddb.config=configuracao/hml.properties
 ```
+
+## Segurança do SQL Server e propriedades do driver
+
+`encrypt` e `trustServerCertificate` são configuráveis por conexão e usam `false`
+como padrão. `encrypt` aceita `true`, `false` ou `strict`; `trustServerCertificate`
+aceita `true` ou `false`:
+
+```properties
+SQLSERVER_ENCRYPT=true
+SQLSERVER_TRUST_SERVER_CERTIFICATE=false
+```
+
+Para uma conexão nomeada, aplique o namespace dela:
+
+```properties
+DB_CONNECTIONS_LEGADO_ENCRYPT=true
+DB_CONNECTIONS_LEGADO_TRUST_SERVER_CERTIFICATE=false
+```
+
+As mesmas chaves podem ser exportadas como variáveis de ambiente:
+
+```bash
+export SQLSERVER_ENCRYPT=true
+export SQLSERVER_TRUST_SERVER_CERTIFICATE=false
+export SQLSERVER_DRIVER_PROPERTIES='applicationName=qa-automation&authenticationScheme=javaKerberos'
+```
+
+Opções adicionais podem ser enviadas diretamente ao driver com
+`DRIVER_PROPERTIES`:
+
+```properties
+POSTGRESQL_DRIVER_PROPERTIES=ApplicationName=qa-automation&sslmode=require
+DB_CONNECTIONS_LEGADO_DRIVER_PROPERTIES=applicationName=qa-legado
+```
+
+O formato é `chave=valor&outra=valor`. Use codificação percentual para caracteres
+reservados, como em `applicationName=qa%20automation`. Credenciais, host, porta,
+base, timeouts, `encrypt` e `trustServerCertificate` devem usar suas chaves próprias
+e não podem ser sobrescritos por `DRIVER_PROPERTIES`.
