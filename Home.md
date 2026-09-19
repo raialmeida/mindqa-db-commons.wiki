@@ -1,4 +1,4 @@
-# QA Database Utils
+# MindQA DB Commons
 
 Biblioteca Java para executar consultas e operações CRUD em SQL Server, PostgreSQL,
 Oracle e MySQL durante automações de testes.

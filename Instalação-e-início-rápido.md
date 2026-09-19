@@ -5,7 +5,7 @@ Adicione a dependência ao projeto de automação:
 ```xml
 <dependency>
     <groupId>io.github.raialmeida</groupId>
-    <artifactId>qa-database-utils</artifactId>
+    <artifactId>mindqa-db-commons</artifactId>
     <version>3.0.0</version>
     <scope>test</scope>
 </dependency>
@@ -21,7 +21,7 @@ abaixo usam a versão `3.0.0` e escopo de testes.
 <summary>Gradle</summary>
 
 ```groovy
-testImplementation 'io.github.raialmeida:qa-database-utils:3.0.0'
+testImplementation 'io.github.raialmeida:mindqa-db-commons:3.0.0'
 ```
 </details>
 
@@ -29,7 +29,7 @@ testImplementation 'io.github.raialmeida:qa-database-utils:3.0.0'
 <summary>SBT</summary>
 
 ```scala
-libraryDependencies += "io.github.raialmeida" % "qa-database-utils" % "3.0.0" % Test
+libraryDependencies += "io.github.raialmeida" % "mindqa-db-commons" % "3.0.0" % Test
 ```
 </details>
 
@@ -38,7 +38,7 @@ libraryDependencies += "io.github.raialmeida" % "qa-database-utils" % "3.0.0" % 
 
 ```scala
 def ivyDeps = Agg(
-  ivy"io.github.raialmeida:qa-database-utils:3.0.0"
+  ivy"io.github.raialmeida:mindqa-db-commons:3.0.0"
 )
 ```
 </details>
@@ -48,7 +48,7 @@ def ivyDeps = Agg(
 
 ```xml
 <dependency org="io.github.raialmeida"
-            name="qa-database-utils"
+            name="mindqa-db-commons"
             rev="3.0.0"
             conf="test" />
 ```
@@ -58,7 +58,7 @@ def ivyDeps = Agg(
 <summary>Grape</summary>
 
 ```groovy
-@Grab(group='io.github.raialmeida', module='qa-database-utils', version='3.0.0')
+@Grab(group='io.github.raialmeida', module='mindqa-db-commons', version='3.0.0')
 ```
 </details>
 
@@ -66,7 +66,7 @@ def ivyDeps = Agg(
 <summary>Leiningen</summary>
 
 ```clojure
-:dependencies [[io.github.raialmeida/qa-database-utils "3.0.0"]]
+:dependencies [[io.github.raialmeida/mindqa-db-commons "3.0.0"]]
 ```
 </details>
 
@@ -74,7 +74,7 @@ def ivyDeps = Agg(
 <summary>Buildr</summary>
 
 ```ruby
-test.with _('io.github.raialmeida:qa-database-utils:jar:3.0.0')
+test.with _('io.github.raialmeida:mindqa-db-commons:jar:3.0.0')
 ```
 </details>
 

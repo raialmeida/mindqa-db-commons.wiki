@@ -1,4 +1,4 @@
-## QA Database Utils
+## MindQA DB Commons
 
 - [[Home]]
 - [[Instalação e início rápido]]
@@ -12,4 +12,4 @@
 
 - [Repositório no GitHub](https://github.com/raialmeida/mindqa-db-commons)
 - [README](https://github.com/raialmeida/mindqa-db-commons#readme)
-- [Maven repository](https://mvnrepository.com/artifact/io.github.raialmeida/qa-database-utils)
+- [Maven repository](https://mvnrepository.com/artifact/io.github.raialmeida/mindqa-db-commons)
