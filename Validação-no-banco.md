@@ -11,6 +11,15 @@ ação realizada por qualquer ferramenta.
 Depois de enviar um POST, capture o ID retornado e consulte o banco:
 
 ```java
+import io.mindqa.database.DatabaseService;
+import io.restassured.http.ContentType;
+
+import java.util.List;
+import java.util.Map;
+
+import static io.restassured.RestAssured.given;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 String id = given().contentType(ContentType.JSON).body(payload)
         .when().post("/clientes")
         .then().statusCode(201).extract().path("id");
@@ -26,6 +35,14 @@ assertEquals(email, rows.get(0).get("email"));
 Em um teste JUnit ou TestNG, use os mesmos métodos diretamente:
 
 ```java
+import io.mindqa.database.DatabaseService;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 @Test
 void deveValidarCadastroPersistido() {
     List<Map<String, Object>> rows = DatabaseService.select(
@@ -40,6 +57,14 @@ Em um step do Cucumber, a consulta pode validar o efeito de uma ação executada
 step anterior:
 
 ```java
+import io.cucumber.java.pt.Então;
+import io.mindqa.database.DatabaseService;
+
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 @Então("o pedido deve estar processado no banco")
 public void pedidoDeveEstarProcessado() {
     List<Map<String, Object>> rows = DatabaseService.select(
@@ -52,6 +77,14 @@ Em uma automação de interface com Selenium ou outra ferramenta, execute a cons
 depois de submeter o formulário e valide os dados persistidos:
 
 ```java
+import io.mindqa.database.DatabaseService;
+import org.openqa.selenium.By;
+
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 driver.findElement(By.id("salvar")).click();
 
 List<Map<String, Object>> rows = DatabaseService.select(

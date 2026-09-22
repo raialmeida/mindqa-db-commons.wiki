@@ -17,6 +17,13 @@ destinos pela API; não repete credenciais nem propriedades de conexão.
 Neste cenário, cada nome seleciona um servidor diferente:
 
 ```java
+import io.mindqa.database.DatabaseService;
+
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 String id = "cliente-1";
 String sql = "SELECT email FROM clientes WHERE id = ?";
 
@@ -48,6 +55,14 @@ Use `database(nome)` quando o servidor e as credenciais forem os mesmos, mas a
 base de destino mudar:
 
 ```java
+import io.mindqa.database.DatabaseClient;
+import io.mindqa.database.DatabaseService;
+
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 DatabaseClient postgres = DatabaseService.connection("postgresql");
 
 List<Map<String, Object>> clientes = postgres.database("qa_clientes")
@@ -80,6 +95,11 @@ No SQL Server, representa o database informado na propriedade `databaseName`.
 O mesmo teste pode trocar conexão e base em cada chamada:
 
 ```java
+import io.mindqa.database.DatabaseService;
+
+import java.util.List;
+import java.util.Map;
+
 List<Map<String, Object>> principal = DatabaseService.connection("postgresql")
         .database("qa_clientes").select(sql, id);
 List<Map<String, Object>> replica = DatabaseService.connection("sqlserver")
@@ -100,6 +120,8 @@ Use os métodos estáticos quando quiser trabalhar com a conexão padrão. Com v
 conexões configuradas, ela é selecionada por `DB_DEFAULT_CONNECTION`:
 
 ```java
+import io.mindqa.database.DatabaseService;
+
 String sqlUpdate = "UPDATE clientes SET nome = ? WHERE id = ?";
 
 DatabaseService.select(sql, id);
@@ -114,6 +136,9 @@ Use `connection("nome")` quando o teste precisar escolher explicitamente um
 destino. O `DatabaseClient` retornado oferece os mesmos métodos:
 
 ```java
+import io.mindqa.database.DatabaseClient;
+import io.mindqa.database.DatabaseService;
+
 DatabaseClient banco = DatabaseService.connection("mysql");
 banco.select(sql, id);
 banco.execute(sqlUpdate, nome, id);

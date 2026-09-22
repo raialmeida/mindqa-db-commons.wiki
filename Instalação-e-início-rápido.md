@@ -158,6 +158,8 @@ export ORACLE_PORT=1521
 Assim, uma chamada estática usa PostgreSQL na porta `5478`:
 
 ```java
+import io.mindqa.database.DatabaseService;
+
 DatabaseService.select("SELECT * FROM clientes");
 ```
 
@@ -173,11 +175,19 @@ export DB_CONNECTIONS_REPLICA_NAME=qa_database
 ```
 
 ```java
+import io.mindqa.database.DatabaseService;
+
 DatabaseService.connection("replica")
         .select("SELECT * FROM clientes");
 ```
 
 ```java
+import io.mindqa.database.DatabaseService;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Map;
+
 @Test
 void deveConsultar() {
     List<Map<String, Object>> clientes = DatabaseService.select(

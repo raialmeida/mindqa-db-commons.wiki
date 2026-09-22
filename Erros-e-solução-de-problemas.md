@@ -44,6 +44,9 @@ opção global.
 Ao usar pool, prefira encerrar os recursos uma vez ao término de toda a suíte:
 
 ```java
+import io.mindqa.database.DatabaseService;
+import org.junit.jupiter.api.AfterAll;
+
 @AfterAll
 static void finalizarBanco() {
     DatabaseService.closePools();

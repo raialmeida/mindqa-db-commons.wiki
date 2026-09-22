@@ -6,6 +6,8 @@
 retorna a quantidade de linhas afetadas. Para usar outra base da conexão padrão:
 
 ```java
+import io.mindqa.database.DatabaseService;
+
 DatabaseService.database("ServeRestExemplo")
         .select("SELECT Id, Nome, Preco FROM dbo.Produtos WHERE Id = ?", "produto-002");
 ```
@@ -13,6 +15,8 @@ DatabaseService.database("ServeRestExemplo")
 Para outra base de uma conexão nomeada, selecione a conexão e a base:
 
 ```java
+import io.mindqa.database.DatabaseService;
+
 DatabaseService.connection("postgresql")
         .database("qa_clientes")
         .select("SELECT * FROM clientes WHERE id = ?", id);
