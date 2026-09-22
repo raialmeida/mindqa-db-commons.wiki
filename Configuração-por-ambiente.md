@@ -14,6 +14,13 @@ As conexões usam os prefixos `POSTGRESQL_`, `SQLSERVER_`, `MYSQL_` e `ORACLE_`.
 Para vários destinos, use `DB_CONNECTIONS_<NOME>_*` e selecione com
 `DatabaseService.connection("nome")`.
 
+Com apenas um prefixo configurado, a conexão é selecionada automaticamente. Com
+dois ou mais prefixos ou conexões nomeadas, sem uma configuração simples `DB_*`,
+defina `DB_DEFAULT_CONNECTION` para usar `DatabaseService.select(...)`,
+`DatabaseService.execute(...)` ou `DatabaseService.database(...)`. O padrão pode
+ser omitido quando o código sempre seleciona o destino com
+`DatabaseService.connection("nome")`.
+
 A ordem de seleção é:
 
 1. `-Ddb.config` ou `DB_CONFIG` para um arquivo específico;

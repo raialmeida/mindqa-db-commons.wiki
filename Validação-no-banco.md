@@ -23,12 +23,11 @@ assertEquals(email, rows.get(0).get("email"));
 
 ## Outros contextos de automação
 
-Em um teste JUnit ou TestNG, use os mesmos métodos diretamente. A exceção JDBC
-original pode ser propagada declarando `throws SQLException`:
+Em um teste JUnit ou TestNG, use os mesmos métodos diretamente:
 
 ```java
 @Test
-void deveValidarCadastroPersistido() throws SQLException {
+void deveValidarCadastroPersistido() {
     List<Map<String, Object>> rows = DatabaseService.select(
             "SELECT status FROM pedidos WHERE id = ?", pedidoId);
 
@@ -42,7 +41,7 @@ step anterior:
 
 ```java
 @Então("o pedido deve estar processado no banco")
-public void pedidoDeveEstarProcessado() throws SQLException {
+public void pedidoDeveEstarProcessado() {
     List<Map<String, Object>> rows = DatabaseService.select(
             "SELECT status FROM pedidos WHERE id = ?", pedidoId);
     assertEquals("PROCESSADO", rows.get(0).get("status"));

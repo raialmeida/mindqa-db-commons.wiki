@@ -6,7 +6,7 @@ Adicione a dependência ao projeto de automação:
 <dependency>
     <groupId>io.github.raialmeida</groupId>
     <artifactId>mindqa-db-commons</artifactId>
-    <version>3.0.0</version>
+    <version>4.0.0</version>
     <scope>test</scope>
 </dependency>
 ```
@@ -15,13 +15,13 @@ Adicione a dependência ao projeto de automação:
 <summary>Outros gerenciadores de dependência</summary>
 
 Escolha o formato correspondente ao gerenciador usado no seu projeto. Os blocos
-abaixo usam a versão `3.0.0` e escopo de testes.
+abaixo usam a versão `4.0.0` e escopo de testes.
 
 <details>
 <summary>Gradle</summary>
 
 ```groovy
-testImplementation 'io.github.raialmeida:mindqa-db-commons:3.0.0'
+testImplementation 'io.github.raialmeida:mindqa-db-commons:4.0.0'
 ```
 </details>
 
@@ -29,7 +29,7 @@ testImplementation 'io.github.raialmeida:mindqa-db-commons:3.0.0'
 <summary>SBT</summary>
 
 ```scala
-libraryDependencies += "io.github.raialmeida" % "mindqa-db-commons" % "3.0.0" % Test
+libraryDependencies += "io.github.raialmeida" % "mindqa-db-commons" % "4.0.0" % Test
 ```
 </details>
 
@@ -38,7 +38,7 @@ libraryDependencies += "io.github.raialmeida" % "mindqa-db-commons" % "3.0.0" % 
 
 ```scala
 def ivyDeps = Agg(
-  ivy"io.github.raialmeida:mindqa-db-commons:3.0.0"
+  ivy"io.github.raialmeida:mindqa-db-commons:4.0.0"
 )
 ```
 </details>
@@ -49,7 +49,7 @@ def ivyDeps = Agg(
 ```xml
 <dependency org="io.github.raialmeida"
             name="mindqa-db-commons"
-            rev="3.0.0"
+            rev="4.0.0"
             conf="test" />
 ```
 </details>
@@ -58,7 +58,7 @@ def ivyDeps = Agg(
 <summary>Grape</summary>
 
 ```groovy
-@Grab(group='io.github.raialmeida', module='mindqa-db-commons', version='3.0.0')
+@Grab(group='io.github.raialmeida', module='mindqa-db-commons', version='4.0.0')
 ```
 </details>
 
@@ -66,7 +66,7 @@ def ivyDeps = Agg(
 <summary>Leiningen</summary>
 
 ```clojure
-:dependencies [[io.github.raialmeida/mindqa-db-commons "3.0.0"]]
+:dependencies [[io.github.raialmeida/mindqa-db-commons "4.0.0"]]
 ```
 </details>
 
@@ -74,7 +74,7 @@ def ivyDeps = Agg(
 <summary>Buildr</summary>
 
 ```ruby
-test.with _('io.github.raialmeida:mindqa-db-commons:jar:3.0.0')
+test.with _('io.github.raialmeida:mindqa-db-commons:jar:4.0.0')
 ```
 </details>
 
@@ -85,11 +85,15 @@ conexão padrão. Esse é o arquivo carregado automaticamente quando nenhum sele
 de ambiente é informado. A biblioteca abre e fecha uma conexão por operação.
 
 Você pode manter todas as conexões no mesmo arquivo. O valor de
-`DB_DEFAULT_CONNECTION` define qual delas será usada pelos métodos estáticos.
-As outras ficam disponíveis por `DatabaseService.connection("nome")`.
+`DB_DEFAULT_CONNECTION` define a conexão usada por `DatabaseService.select(...)`,
+`DatabaseService.execute(...)` e `DatabaseService.database(...)`. Ele é obrigatório
+para essas chamadas quando existem dois ou mais prefixos ou conexões nomeadas.
+Chamadas com `DatabaseService.connection("nome")` selecionam o destino explicitamente
+e não dependem dessa variável.
 
 ```properties
 DB_DEFAULT_CONNECTION=postgresql
+
 POSTGRESQL_HOST=localhost
 POSTGRESQL_PORT=5432
 POSTGRESQL_USER=qa_user
@@ -175,7 +179,7 @@ DatabaseService.connection("replica")
 
 ```java
 @Test
-void deveConsultar() throws SQLException {
+void deveConsultar() {
     List<Map<String, Object>> clientes = DatabaseService.select(
             "SELECT id, nome FROM clientes WHERE id = ?", "cliente-1");
 }

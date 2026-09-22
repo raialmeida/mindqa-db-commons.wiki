@@ -3,8 +3,14 @@
 `DatabaseService.select(sql, params)` retorna `List<Map<String, Object>>`.
 
 `DatabaseService.execute(sql, params)` executa `INSERT`, `UPDATE` ou `DELETE` e
-retorna a quantidade de linhas afetadas. Para outro banco no mesmo servidor,
-selecione a conexão e a base antes da operação:
+retorna a quantidade de linhas afetadas. Para usar outra base da conexão padrão:
+
+```java
+DatabaseService.database("ServeRestExemplo")
+        .select("SELECT Id, Nome, Preco FROM dbo.Produtos WHERE Id = ?", "produto-002");
+```
+
+Para outra base de uma conexão nomeada, selecione a conexão e a base:
 
 ```java
 DatabaseService.connection("postgresql")
@@ -16,7 +22,7 @@ DatabaseService.connection("postgresql")
         .execute("DELETE FROM clientes WHERE id = ?", id);
 ```
 
-Todos os métodos que executam JDBC declaram `throws SQLException`. A exceção
-original do driver é propagada sem ser substituída pela biblioteca.
+Falhas JDBC lançam `DatabaseException`, com a mesma mensagem do driver e a
+`SQLException` original disponível em `getCause()` e `getSQLException()`.
 
 Use sempre placeholders `?` para valores e passe os parâmetros separadamente.

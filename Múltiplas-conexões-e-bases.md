@@ -4,6 +4,10 @@
 configuração e consultar todos no mesmo teste. Cada conexão possui seu próprio
 tipo, servidor, credencial e base.
 
+Ao configurar dois ou mais prefixos, como `POSTGRESQL_*` e `SQLSERVER_*`, defina
+`DB_DEFAULT_CONNECTION` se alguma operação usar a conexão padrão. Esse seletor não
+é necessário quando todas as operações usam `DatabaseService.connection("nome")`.
+
 Antes de executar os exemplos, configure as conexões conforme a página
 [[Configuração por ambiente]]. Este documento mostra somente como selecionar os
 destinos pela API; não repete credenciais nem propriedades de conexão.
@@ -92,14 +96,19 @@ cada destino, e o SQL deve respeitar o banco selecionado.
 
 ## Métodos disponíveis
 
-Use os métodos estáticos quando quiser trabalhar com a conexão padrão, habilitado na variável `DB_DEFAULT_CONNECTION`:
+Use os métodos estáticos quando quiser trabalhar com a conexão padrão. Com várias
+conexões configuradas, ela é selecionada por `DB_DEFAULT_CONNECTION`:
 
 ```java
 String sqlUpdate = "UPDATE clientes SET nome = ? WHERE id = ?";
 
 DatabaseService.select(sql, id);
 DatabaseService.execute(sqlUpdate, nome, id);
+DatabaseService.database("qa_auditoria").select(sql, id);
+DatabaseService.database("qa_auditoria").execute(sqlUpdate, nome, id);
 ```
+
+`DatabaseService.database(nome)` troca somente a base da conexão padrão.
 
 Use `connection("nome")` quando o teste precisar escolher explicitamente um
 destino. O `DatabaseClient` retornado oferece os mesmos métodos:
@@ -114,5 +123,5 @@ banco.database("qa_loja").execute(sqlUpdate, nome, id);
 
 `select` retorna uma lista de mapas, uma entrada por linha. `execute` retorna
 a quantidade de linhas afetadas; valide esse valor para confirmar que o registro
-esperado foi alterado ou removido. Todos os métodos JDBC propagam a `SQLException`
-original do driver.
+esperado foi alterado ou removido. Falhas JDBC lançam `DatabaseException` e
+preservam a `SQLException` original como causa.

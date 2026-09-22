@@ -1,9 +1,9 @@
 # Erros e solução de problemas
 
-Falhas de conexão, SQL, autenticação e fechamento chegam como a `SQLException`
-original do driver, incluindo mensagem, SQLState, código do fornecedor e exceções
-suprimidas. Em testes JUnit, declare `throws SQLException` para deixar o framework
-reportar o diagnóstico completo.
+Falhas de conexão, SQL, autenticação e fechamento lançam `DatabaseException`. Sua
+mensagem é a mesma do driver, e a `SQLException` original permanece disponível em
+`getCause()` e `getSQLException()`, incluindo SQLState, código do fornecedor e
+exceções suprimidas.
 
 `IllegalArgumentException` indica argumentos inválidos. `IllegalStateException`
 indica configuração ausente, inválida ou uma conexão nomeada desconhecida.
@@ -35,7 +35,7 @@ opção global.
 
 | Situação | Causa provável | Solução |
 | --- | --- | --- |
-| `SQLTransientConnectionException` ao executar uma query | Todas as conexões do pool estão ocupadas além de `POOL_CONNECTION_TIMEOUT_MS`. | Aumente `POOL_MAX_SIZE`, aumente o tempo de espera ou reduza o paralelismo dos testes. |
+| `DatabaseException` cuja causa é `SQLTransientConnectionException` | Todas as conexões do pool estão ocupadas além de `POOL_CONNECTION_TIMEOUT_MS`. | Aumente `POOL_MAX_SIZE`, aumente o tempo de espera ou reduza o paralelismo dos testes. |
 | Conexões ficam abertas depois de uma query | Com pool ativo, `close()` devolve a conexão ao pool para reutilização. | É esperado. Chame `DatabaseService.closePools()` ao encerrar a suíte se quiser liberá-las antes do fim da JVM. |
 | Alteração no `.properties` não é percebida | `DB_CONFIG_CACHE_ENABLED=true` mantém o snapshot da configuração. | Execute `DatabaseService.clearConfigurationCache()` antes da próxima operação. |
 | Pool não é usado em uma conexão nomeada | As chaves foram configuradas apenas como `DB_POOL_*`. | Configure `DB_CONNECTIONS_<NOME>_POOL_*` para a conexão desejada. |
