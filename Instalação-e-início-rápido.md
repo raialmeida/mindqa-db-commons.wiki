@@ -23,6 +23,46 @@ abaixo usam a versão `4.0.0` e escopo de testes.
 ```groovy
 testImplementation 'io.github.raialmeida:mindqa-db-commons:4.0.0'
 ```
+
+Para encaminhar `db.config` e `db.env` à JVM que executa os testes, adicione ao
+`build.gradle`:
+
+```groovy
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+
+    ['db.config', 'db.env'].each { propertyName ->
+        String propertyValue = System.getProperty(propertyName)
+        if (propertyValue != null) {
+            systemProperty propertyName, propertyValue
+        }
+    }
+}
+```
+
+Execute os testes com o Gradle Wrapper:
+
+```bash
+# Carrega database.properties automaticamente
+./gradlew test
+
+# Seleciona qualquer arquivo .properties no classpath ou sistema de arquivos
+./gradlew test -Ddb.config=config-hml.properties
+
+# Seleciona database-hml.properties no classpath
+./gradlew test -Ddb.env=hml
+
+# Executa somente uma classe de teste
+./gradlew test --tests "CadastroClienteTest"
+```
+
+Também é possível usar variáveis de ambiente, que são herdadas pelo processo de
+teste sem configuração adicional no `build.gradle`:
+
+```bash
+DB_CONFIG=config-hml.properties ./gradlew test
+DB_ENV=hml ./gradlew test
+```
 </details>
 
 <details>
