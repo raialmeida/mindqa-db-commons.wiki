@@ -122,7 +122,9 @@ test.with _('io.github.raialmeida:mindqa-db-commons:jar:4.0.0')
 
 Crie `src/test/resources/database.properties` no projeto consumidor e defina uma
 conexão padrão. Esse é o arquivo carregado automaticamente quando nenhum seletor
-de ambiente é informado. A biblioteca abre e fecha uma conexão por operação.
+de ambiente é informado. A biblioteca abre e fecha uma conexão por operação. Para
+reutilizar conexões físicas, configure o pool conforme [Erros e solução de
+problemas](Erros-e-solução-de-problemas#pool-de-conexões-e-cache).
 
 Você pode manter todas as conexões no mesmo arquivo. O valor de
 `DB_DEFAULT_CONNECTION` define a conexão usada por `DatabaseService.select(...)`,

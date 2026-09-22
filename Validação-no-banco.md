@@ -93,6 +93,8 @@ assertEquals(emailEsperado, rows.get(0).get("email"));
 ```
 
 O fluxo pode ser adaptado para testes de API, interface, integração, contrato ou
-end-to-end. RestAssured, Selenium, Cucumber e o framework de asserção continuam
+end-to-end. 
+
+RestAssured, Selenium, Cucumber e o framework de asserção continuam
 sendo dependências do projeto de automação; `mindqa-db-commons` fornece somente a
 configuração e a execução JDBC.

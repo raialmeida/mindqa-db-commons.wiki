@@ -21,6 +21,21 @@ DB_POOL_MAX_SIZE=5
 DB_POOL_CONNECTION_TIMEOUT_MS=30000
 ```
 
+Função de cada variável:
+
+| Variável | Função |
+| --- | --- |
+| `DB_CONFIG_CACHE_ENABLED` | Reutiliza a configuração carregada, evitando reler o arquivo `.properties` a cada operação. |
+| `DB_POOL_ENABLED` | Habilita a reutilização de conexões físicas por meio do pool. |
+| `DB_POOL_MAX_SIZE` | Define o número máximo de conexões físicas mantidas no pool. |
+| `DB_POOL_CONNECTION_TIMEOUT_MS` | Define quanto tempo, em milissegundos, uma operação espera por uma conexão disponível. |
+
+`DB_CONFIG_CACHE_ENABLED` é global. As propriedades `DB_POOL_*` sem prefixo
+configuram apenas a conexão padrão; para conexões nomeadas, use
+`DB_CONNECTIONS_<NOME>_POOL_*`. Também é possível usar um prefixo de tipo, como
+`POSTGRESQL_POOL_*` ou `POSTGRESQL_PRINCIPAL_POOL_*`. Cada conexão mantém seu
+próprio pool.
+
 Para uma conexão nomeada, aplique o prefixo dela. Por exemplo:
 
 ```properties
@@ -28,10 +43,6 @@ DB_CONNECTIONS_PRINCIPAL_POOL_ENABLED=true
 DB_CONNECTIONS_PRINCIPAL_POOL_MAX_SIZE=5
 DB_CONNECTIONS_PRINCIPAL_POOL_CONNECTION_TIMEOUT_MS=30000
 ```
-
-As opções de pool pertencem à conexão selecionada. `DB_POOL_*` não é herdado por
-conexões nomeadas. `DB_CONFIG_CACHE_ENABLED` controla o arquivo inteiro e é uma
-opção global.
 
 | Situação | Causa provável | Solução |
 | --- | --- | --- |
@@ -58,7 +69,8 @@ Não chame `closePools()` em `@AfterEach` se a intenção for reutilizar conexõ
 entre testes. Em testes paralelos, faça o fechamento somente após todas as classes
 que usam a biblioteca terminarem.
 
-O pool restaura estados JDBC usuais, como auto-commit, mas não desfaz comandos SQL
-que mudam a sessão, como `SET`, `USE` ou tabelas temporárias. Se um teste depender
-de uma sessão inteiramente nova por operação, mantenha `POOL_ENABLED=false` nessa
-conexão.
+O pool restaura estados JDBC usuais, como `autoCommit`, mas não desfaz comandos SQL
+que alteram a sessão, como `SET`, `USE` ou a criação de tabelas temporárias. Se um
+teste depender de uma sessão inteiramente nova a cada operação, mantenha
+`DB_POOL_ENABLED=false` nessa conexão. Para uma conexão nomeada, use a propriedade
+correspondente, como `DB_CONNECTIONS_PRINCIPAL_POOL_ENABLED=false`.
