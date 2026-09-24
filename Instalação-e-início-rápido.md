@@ -1,5 +1,11 @@
 # Instalação e início rápido
 
+O `mindqa-db-commons` é uma biblioteca Java para automação de testes que
+simplifica consultas e operações de `INSERT`, `UPDATE` e `DELETE` em SQL Server,
+PostgreSQL, Oracle e MySQL. Ela centraliza a configuração das conexões por
+variáveis de ambiente ou arquivos `.properties`, permitindo usar uma conexão
+padrão ou selecionar conexões e bases diferentes no mesmo teste.
+
 Adicione a dependência ao projeto de automação:
 
 ```xml
@@ -236,3 +242,14 @@ void deveConsultar() {
             "SELECT id, nome FROM clientes WHERE id = ?", "cliente-1");
 }
 ```
+
+Depois de configurar o banco, execute uma operação diretamente no teste:
+
+```java
+import io.mindqa.database.DatabaseService;
+
+int removidos = DatabaseService.execute(
+        "DELETE FROM clientes WHERE id = ?", "cliente-001");
+```
+
+O método retorna a quantidade de registros afetados.

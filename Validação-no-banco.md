@@ -30,6 +30,53 @@ assertEquals(1, rows.size());
 assertEquals(email, rows.get(0).get("email"));
 ```
 
+## GET com dados preparados pelo teste
+
+Também é possível inserir um registro no banco, chamar a API e validar o retorno.
+O exemplo pressupõe `GET /clientes/{id}` retornando `id`, `nome` e `email`:
+
+```java
+import io.mindqa.database.DatabaseService;
+import org.junit.jupiter.api.Test;
+
+import java.util.UUID;
+
+import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.equalTo;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class ConsultaClienteTest {
+    @Test
+    void deveConsultarClienteAtualizado() {
+        String id = UUID.randomUUID().toString();
+        String email = "qa-" + id + "@example.com";
+
+        assertEquals(1, DatabaseService.execute(
+                "INSERT INTO clientes (id, nome, email) VALUES (?, ?, ?)",
+                id, "Cliente inicial", email));
+        assertEquals(1, DatabaseService.execute(
+                "UPDATE clientes SET nome = ? WHERE id = ?", "Cliente atualizado", id));
+
+        given()
+                .baseUri("http://localhost:8080")
+                .pathParam("id", id)
+        .when()
+                .get("/clientes/{id}")
+        .then()
+                .statusCode(200)
+                .body("id", equalTo(id))
+                .body("nome", equalTo("Cliente atualizado"))
+                .body("email", equalTo(email));
+
+        DatabaseService.execute("DELETE FROM clientes WHERE id = ?", id);
+    }
+}
+```
+
+Se uma asserção puder interromper o fluxo, faça a limpeza no mecanismo de teardown
+da sua suíte. A conexão configurada no teste deve apontar para a mesma base usada
+pela API.
+
 ## Outros contextos de automação
 
 Em um teste JUnit ou TestNG, use os mesmos métodos diretamente:

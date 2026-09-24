@@ -21,6 +21,9 @@ defina `DB_DEFAULT_CONNECTION` para usar `DatabaseService.select(...)`,
 ser omitido quando o código sempre seleciona o destino com
 `DatabaseService.connection("nome")`.
 
+Consulte [[Referência de configuração]] para as chaves, portas, URLs e opções dos
+drivers.
+
 A ordem de seleção é:
 
 1. `-Ddb.config` ou `DB_CONFIG` para um arquivo específico;

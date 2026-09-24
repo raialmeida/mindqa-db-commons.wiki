@@ -30,11 +30,12 @@ Função de cada variável:
 | `DB_POOL_MAX_SIZE` | Define o número máximo de conexões físicas mantidas no pool. |
 | `DB_POOL_CONNECTION_TIMEOUT_MS` | Define quanto tempo, em milissegundos, uma operação espera por uma conexão disponível. |
 
-`DB_CONFIG_CACHE_ENABLED` é global. As propriedades `DB_POOL_*` sem prefixo
-configuram apenas a conexão padrão; para conexões nomeadas, use
-`DB_CONNECTIONS_<NOME>_POOL_*`. Também é possível usar um prefixo de tipo, como
-`POSTGRESQL_POOL_*` ou `POSTGRESQL_PRINCIPAL_POOL_*`. Cada conexão mantém seu
-próprio pool.
+`DB_CONFIG_CACHE_ENABLED` é global. As propriedades `DB_POOL_*` pertencem à
+configuração simples `DB_*`. Para uma conexão nomeada, use
+`DB_CONNECTIONS_<NOME>_POOL_*`; para uma conexão por tipo, use por exemplo
+`POSTGRESQL_POOL_*` ou `POSTGRESQL_PRINCIPAL_POOL_*`. Mesmo que uma conexão
+nomeada seja escolhida por `DB_DEFAULT_CONNECTION`, ela não herda `DB_POOL_*`.
+Cada destino configurado mantém seu próprio pool.
 
 Para uma conexão nomeada, aplique o prefixo dela. Por exemplo:
 

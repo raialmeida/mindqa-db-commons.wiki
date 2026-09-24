@@ -3,6 +3,8 @@
 - [[Home]]
 - [[Instalação e início rápido]]
 - [[Configuração por ambiente]]
+- [[Referência de configuração]]
+- [[Métodos da biblioteca]]
 - [[Exemplos de CRUD]]
 - [[Múltiplas conexões e bases]]
 - [[Validação no banco]]

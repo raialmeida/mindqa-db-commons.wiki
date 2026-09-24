@@ -1,0 +1,62 @@
+# Métodos da biblioteca
+
+Use os métodos estáticos de `DatabaseService` para a conexão padrão. Para
+escolher outra conexão ou base, chame `connection(nome)` ou `database(nome)`;
+o `DatabaseClient` retornado oferece os mesmos métodos `select` e `execute`.
+Importe as classes de `io.mindqa.database`. O tipo de banco e as credenciais
+vêm da configuração.
+
+| Método | Função | Retorno |
+| --- | --- | --- |
+| `select(sql, params...)` | Consulta dados. | `List<Map<String, Object>>` |
+| `execute(sql, params...)` | Executa `INSERT`, `UPDATE` ou `DELETE`. | Quantidade de linhas afetadas (`int`) |
+| `connection(nome)` | Seleciona uma conexão configurada; disponível em `DatabaseService`. | `DatabaseClient` |
+| `database(nome)` | Seleciona outra base; disponível em `DatabaseService` e `DatabaseClient`. | Novo `DatabaseClient` |
+| `clearConfigurationCache()` | Descarta o cache de configuração; disponível em `DatabaseService`. | `void` |
+| `closePools()` | Fecha os pools; disponível em `DatabaseService`. | `void` |
+
+`DatabaseService.database(nome)` usa a conexão padrão. Após
+`DatabaseService.connection(nome)`, a chamada `database(nome)` preserva a conexão
+selecionada e troca apenas a base.
+
+```java
+import io.mindqa.database.DatabaseClient;
+import io.mindqa.database.DatabaseService;
+
+DatabaseService.select("SELECT nome FROM clientes WHERE id = ?", id);
+DatabaseService.execute("DELETE FROM clientes WHERE id = ?", id);
+
+DatabaseClient financeiro = DatabaseService.connection("financeiro");
+financeiro.select("SELECT nome FROM clientes WHERE id = ?", id);
+financeiro.database("qa_auditoria").execute(
+        "DELETE FROM clientes WHERE id = ?", id);
+
+DatabaseService.database("qa_clientes")
+        .select("SELECT nome FROM clientes WHERE id = ?", id);
+```
+
+`connection(nome)` aceita letras ASCII e números, começa com uma letra e ignora
+maiúsculas e espaços nas extremidades. O nome precisa corresponder a uma conexão
+configurada; o tipo do banco não é um parâmetro da query. Os clientes retornados
+são imutáveis e podem ser reutilizados. No Oracle, o nome da base é um
+*service name*. Se esse nome for nulo ou estiver em branco, a operação usa a
+base configurada.
+
+Passe os valores na ordem dos placeholders `?`. Para um único valor SQL `NULL`,
+use `(Object) null`. Placeholders substituem valores, não nomes de tabelas,
+colunas ou bases. O SQL deve respeitar o dialeto do banco escolhido.
+
+`select` devolve uma lista vazia quando não há resultados. Cada mapa representa
+uma linha, indexada pelo nome ou alias das colunas, com os tipos retornados pelo
+JDBC. `execute` devolve a quantidade de linhas afetadas, não um ID gerado.
+
+SQL nulo ou em branco, array de parâmetros nulo e nome de conexão inválido geram
+`IllegalArgumentException`. Configuração ausente ou ambígua e arquivo ilegível
+geram `IllegalStateException`. Falhas JDBC lançam `DatabaseException`, cuja
+mensagem vem do driver e cuja `SQLException` original fica disponível em
+`getCause()` e `getSQLException()`.
+
+Cada operação usa sua própria conexão em auto-commit e a fecha automaticamente;
+com pool habilitado, o fechamento a devolve ao pool. Não há transação
+compartilhada entre chamadas. Consulte [[Erros e solução de problemas]] para
+configurar o pool e o cache.
