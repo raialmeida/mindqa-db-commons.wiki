@@ -23,16 +23,31 @@ selecionada e troca apenas a base.
 import io.mindqa.database.DatabaseClient;
 import io.mindqa.database.DatabaseService;
 
-DatabaseService.select("SELECT nome FROM clientes WHERE id = ?", id);
-DatabaseService.execute("DELETE FROM clientes WHERE id = ?", id);
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+List<Map<String, Object>> clientes = DatabaseService.select(
+        "SELECT nome FROM clientes WHERE id = ?", id);
+assertEquals(1, clientes.size());
 
 DatabaseClient financeiro = DatabaseService.connection("financeiro");
-financeiro.select("SELECT nome FROM clientes WHERE id = ?", id);
-financeiro.database("qa_auditoria").execute(
-        "DELETE FROM clientes WHERE id = ?", id);
+List<Map<String, Object>> clientesFinanceiro = financeiro.select(
+        "SELECT nome FROM clientes WHERE id = ?", id);
+assertEquals(1, clientesFinanceiro.size());
 
-DatabaseService.database("qa_clientes")
+List<Map<String, Object>> auditoria = financeiro.database("qa_auditoria")
         .select("SELECT nome FROM clientes WHERE id = ?", id);
+assertEquals(1, auditoria.size());
+
+List<Map<String, Object>> clientesEmOutraBase = DatabaseService.database("qa_clientes")
+        .select("SELECT nome FROM clientes WHERE id = ?", id);
+assertEquals(1, clientesEmOutraBase.size());
+
+int removidos = financeiro.database("qa_auditoria")
+        .execute("DELETE FROM clientes WHERE id = ?", id);
+assertEquals(1, removidos);
 ```
 
 `connection(nome)` aceita letras ASCII e números, começa com uma letra e ignora

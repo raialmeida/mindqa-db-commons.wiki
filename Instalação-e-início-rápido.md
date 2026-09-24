@@ -230,7 +230,7 @@ import io.mindqa.database.DatabaseService;
 DatabaseService.connection("replica")
         .select("SELECT * FROM clientes");
 ```
-
+Use os nomes ou aliases das colunas para acessar os valores do mapa.
 ```java
 import io.mindqa.database.DatabaseService;
 import org.junit.jupiter.api.Test;
@@ -238,10 +238,15 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 @Test
 void deveConsultar() {
     List<Map<String, Object>> clientes = DatabaseService.select(
-            "SELECT id, nome FROM clientes WHERE id = ?", "cliente-1");
+            "SELECT nome FROM clientes WHERE id = ?", "cliente-1");
+
+    assertEquals(1, clientes.size());
+    assertEquals("Cliente QA", clientes.get(0).get("nome"));
 }
 ```
 
@@ -250,8 +255,11 @@ Depois de configurar o banco, execute uma operação diretamente no teste:
 ```java
 import io.mindqa.database.DatabaseService;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 int removidos = DatabaseService.execute(
         "DELETE FROM clientes WHERE id = ?", "cliente-001");
+assertEquals(1, removidos);
 ```
 
 O método retorna a quantidade de registros afetados.
