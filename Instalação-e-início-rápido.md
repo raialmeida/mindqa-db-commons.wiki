@@ -6,6 +6,8 @@ PostgreSQL, Oracle e MySQL. Ela centraliza a configuração das conexões por
 variáveis de ambiente ou arquivos `.properties`, permitindo usar uma conexão
 padrão ou selecionar conexões e bases diferentes no mesmo teste.
 
+Requer Java 17 ou superior.
+
 Adicione a dependência ao projeto de automação:
 
 ```xml
