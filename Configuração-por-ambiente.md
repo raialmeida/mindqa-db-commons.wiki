@@ -26,11 +26,15 @@ drivers.
 
 A ordem de seleção é:
 
-1. `-Ddb.config` ou `DB_CONFIG` para um arquivo específico;
-2. `-Ddb.env` ou `DB_ENV` para selecionar `database-<ambiente>.properties`;
-3. `database.properties` no classpath, usado como padrão quando nenhum seletor
-   foi informado;
-4. somente variáveis de ambiente, caso o arquivo padrão não exista.
+1. `-Ddb.config` para um arquivo específico;
+2. `DB_CONFIG` para um arquivo específico;
+3. `-Ddb.env` para selecionar `database-<ambiente>.properties`;
+4. `DB_ENV` para selecionar `database-<ambiente>.properties`;
+5. `database.properties` no classpath quando nenhum seletor está preenchido;
+6. somente variáveis de ambiente, caso o arquivo padrão não exista.
+
+Seletores vazios são ignorados. Um arquivo explicitamente selecionado precisa
+existir; sua ausência não faz a biblioteca tentar o próximo item.
 
 Exemplos:
 

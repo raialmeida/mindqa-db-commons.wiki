@@ -10,17 +10,25 @@ seleção. A biblioteca não interpola `${VAR}` dentro do arquivo.
 
 | Formato | Exemplo | Seleção |
 | --- | --- | --- |
-| Simples | `DB_TYPE=postgres`, `DB_HOST=localhost` | Chamadas estáticas usam esta configuração; `DB_TYPE` ausente usa SQL Server. |
+| Simples | `DB_TYPE=postgres`, `DB_HOST=localhost` | Chamadas estáticas usam esta configuração quando não há `DB_DEFAULT_CONNECTION`; `DB_TYPE` ausente usa SQL Server. |
 | Por motor | `POSTGRESQL_HOST=localhost` | `connection("postgresql")`; o tipo é inferido do prefixo. |
 | Nomeada | `DB_CONNECTIONS_PRINCIPAL_TYPE=postgres`, `DB_CONNECTIONS_PRINCIPAL_HOST=localhost` | `connection("principal")`. |
 | Nomeada por motor | `POSTGRESQL_PRINCIPAL_HOST=localhost` | `connection("principal")`; o tipo é inferido. |
 
 Os prefixos por motor são `SQLSERVER_`, `POSTGRESQL_`, `ORACLE_` e `MYSQL_`.
-Para vários destinos no mesmo arquivo, escolha um `DB_DEFAULT_CONNECTION` se
-for usar `DatabaseService.select`, `execute` ou `database`. Esse valor é o nome
-passado a `connection(nome)`, por exemplo `principal` ou `postgresql`. Se todas
-as chamadas selecionarem explicitamente a conexão, o padrão pode ser omitido.
+Para `DatabaseService.select`, `execute` ou `database`, a escolha segue esta ordem:
+
+1. `DB_DEFAULT_CONNECTION`, quando preenchido, seleciona o nome configurado.
+2. Sem esse seletor, a presença de campos de conexão simples `DB_*` seleciona essa configuração, mesmo que incompleta.
+3. Sem campos simples, uma única conexão nomeada é selecionada automaticamente.
+4. Com várias conexões nomeadas e sem configuração simples, é necessário definir `DB_DEFAULT_CONNECTION`.
+
+`connection(nome)` sempre escolhe o destino explicitamente e não depende do padrão.
+O nome pode ser, por exemplo, `principal` ou `postgresql`.
+
 Conexões nomeadas não herdam credenciais nem opções da configuração simples.
+No formato `DB_CONNECTIONS_<NOME>_*`, `TYPE` ausente também usa SQL Server;
+para outro motor, informe `TYPE` ou use um prefixo que permita inferir o tipo.
 
 ## Campos por conexão
 

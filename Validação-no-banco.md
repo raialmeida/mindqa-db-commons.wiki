@@ -1,14 +1,16 @@
 # Validação no banco
 
 Embora o exemplo use RestAssured, a biblioteca é independente de framework e pode
-ser usada em qualquer automação de testes Java. Ela funciona com JUnit, TestNG,
+ser usada em qualquer automação de testes com Java 17 ou superior. Ela funciona com JUnit, TestNG,
 Cucumber, Selenium, Playwright para Java ou uma suíte própria, desde que o projeto
 tenha acesso ao banco configurado. Pode validar dados antes ou depois de uma
 ação realizada por qualquer ferramenta.
 
 ## RestAssured
 
-Depois de enviar um POST, capture o ID retornado e consulte o banco:
+Depois de enviar um POST, capture o ID retornado e consulte o banco. O exemplo
+pressupõe uma API local que recebe nome e email e conclui a gravação antes de
+responder.
 
 ```java
 import io.mindqa.database.DatabaseService;
@@ -20,7 +22,11 @@ import java.util.Map;
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-String id = given().contentType(ContentType.JSON).body(payload)
+String email = "cliente@example.com";
+Map<String, String> payload = Map.of("nome", "Cliente QA", "email", email);
+
+String id = given().baseUri("http://localhost:8080")
+        .contentType(ContentType.JSON).body(payload)
         .when().post("/clientes")
         .then().statusCode(201).extract().path("id");
 
@@ -37,6 +43,7 @@ O exemplo pressupõe `GET /clientes/{id}` retornando `id`, `nome` e `email`:
 
 ```java
 import io.mindqa.database.DatabaseService;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
@@ -46,9 +53,10 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ConsultaClienteTest {
+    private final String id = UUID.randomUUID().toString();
+
     @Test
     void deveConsultarClienteAtualizado() {
-        String id = UUID.randomUUID().toString();
         String email = "qa-" + id + "@example.com";
 
         assertEquals(1, DatabaseService.execute(
@@ -67,7 +75,10 @@ class ConsultaClienteTest {
                 .body("id", equalTo(id))
                 .body("nome", equalTo("Cliente atualizado"))
                 .body("email", equalTo(email));
+    }
 
+    @AfterEach
+    void limparCadastro() {
         DatabaseService.execute("DELETE FROM clientes WHERE id = ?", id);
     }
 }
@@ -80,7 +91,9 @@ como a base usada pela API ou uma réplica quando esse for o objetivo do teste.
 
 ## Outros contextos de automação
 
-Em um teste JUnit ou TestNG, use os mesmos métodos diretamente:
+Em um teste JUnit, use os mesmos métodos diretamente. Com TestNG, adapte as
+anotações e as asserções ao framework. Nos fragmentos seguintes, os IDs e os
+dados esperados vêm da preparação ou da ação executada pelo teste:
 
 ```java
 import io.mindqa.database.DatabaseService;
@@ -117,6 +130,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public void pedidoDeveEstarProcessado() {
     List<Map<String, Object>> rows = DatabaseService.select(
             "SELECT status FROM pedidos WHERE id = ?", pedidoId);
+    assertEquals(1, rows.size());
     assertEquals("PROCESSADO", rows.get(0).get("status"));
 }
 ```
@@ -137,11 +151,12 @@ driver.findElement(By.id("salvar")).click();
 
 List<Map<String, Object>> rows = DatabaseService.select(
         "SELECT email FROM clientes WHERE id = ?", clienteId);
+assertEquals(1, rows.size());
 assertEquals(emailEsperado, rows.get(0).get("email"));
 ```
 
 O fluxo pode ser adaptado para testes de API, interface, integração, contrato ou
-end-to-end. 
+end-to-end.
 
 RestAssured, Selenium, Cucumber e o framework de asserção continuam
 sendo dependências do projeto de automação; `mindqa-db-commons` fornece somente a

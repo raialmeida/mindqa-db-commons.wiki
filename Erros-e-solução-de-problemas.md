@@ -5,8 +5,10 @@ mensagem é a mesma do driver, e a `SQLException` original permanece disponível
 `getCause()` e `getSQLException()`, incluindo SQLState, código do fornecedor e
 exceções suprimidas.
 
-`IllegalArgumentException` indica argumentos inválidos. `IllegalStateException`
-indica configuração ausente, inválida ou uma conexão nomeada desconhecida.
+`IllegalArgumentException` indica argumentos inválidos ou valores de configuração
+fora do formato ou intervalo aceito, como tipo, porta ou tamanho do pool.
+`IllegalStateException` indica configuração obrigatória ausente, seleção ambígua,
+arquivo ilegível ou uma conexão nomeada desconhecida.
 
 ## Pool de conexões e cache
 
@@ -35,7 +37,9 @@ configuração simples `DB_*`. Para uma conexão nomeada, use
 `DB_CONNECTIONS_<NOME>_POOL_*`; para uma conexão por tipo, use por exemplo
 `POSTGRESQL_POOL_*` ou `POSTGRESQL_PRINCIPAL_POOL_*`. Mesmo que uma conexão
 nomeada seja escolhida por `DB_DEFAULT_CONNECTION`, ela não herda `DB_POOL_*`.
-Cada destino configurado mantém seu próprio pool.
+O pool é criado na primeira operação da conexão que o habilitou. Conexões nomeadas,
+bases, credenciais ou opções diferentes podem gerar pools separados. Há um limite
+de 32 pools por instância da biblioteca; destinos adicionais usam conexões diretas.
 
 Para uma conexão nomeada, aplique o prefixo dela. Por exemplo:
 
@@ -47,13 +51,14 @@ DB_CONNECTIONS_PRINCIPAL_POOL_CONNECTION_TIMEOUT_MS=30000
 
 | Situação | Causa provável | Solução |
 | --- | --- | --- |
-| `DatabaseException` cuja causa é `SQLTransientConnectionException` | Todas as conexões do pool estão ocupadas além de `POOL_CONNECTION_TIMEOUT_MS`. | Aumente `POOL_MAX_SIZE`, aumente o tempo de espera ou reduza o paralelismo dos testes. |
+| `DatabaseException` cuja causa é `SQLTransientConnectionException` | A obtenção de uma conexão pode ter excedido `POOL_CONNECTION_TIMEOUT_MS`, por ocupação ou falha ao abrir conexões. | Confira a causa JDBC e a disponibilidade do banco; em caso de ocupação, ajuste o tamanho, a espera ou o paralelismo. |
 | Conexões ficam abertas depois de uma query | Com pool ativo, `close()` devolve a conexão ao pool para reutilização. | É esperado. Chame `DatabaseService.closePools()` ao encerrar a suíte se quiser liberá-las antes do fim da JVM. |
 | Alteração no `.properties` não é percebida | `DB_CONFIG_CACHE_ENABLED=true` mantém o snapshot da configuração. | Execute `DatabaseService.clearConfigurationCache()` antes da próxima operação. |
 | Pool não é usado em uma conexão nomeada | As chaves foram configuradas apenas como `DB_POOL_*`. | Configure `DB_CONNECTIONS_<NOME>_POOL_*` para a conexão desejada. |
 | `IllegalArgumentException` para opções do pool | Valor inválido: booleano diferente de `true`/`false`, tamanho menor que `1` ou espera menor que `1000`. | Corrija `POOL_ENABLED`, `POOL_MAX_SIZE` ou `POOL_CONNECTION_TIMEOUT_MS`. |
 
-Ao usar pool, prefira encerrar os recursos uma vez ao término de toda a suíte:
+Em uma execução com uma única classe JUnit, este `@AfterAll` libera os recursos
+após os testes da classe:
 
 ```java
 import io.mindqa.database.DatabaseService;
@@ -66,9 +71,15 @@ static void finalizarBanco() {
 }
 ```
 
-Não chame `closePools()` em `@AfterEach` se a intenção for reutilizar conexões
-entre testes. Em testes paralelos, faça o fechamento somente após todas as classes
-que usam a biblioteca terminarem.
+`@AfterAll` é executado por classe, não uma vez por suíte. Se várias classes
+compartilham os pools, use um encerramento global do seu executor após todas
+terminarem, ou deixe o encerramento normal da JVM fechá-los. Não feche pools
+enquanto outras classes ainda os utilizam.
+
+Não chame `closePools()` em `@AfterEach` se quiser reutilizar conexões entre testes.
+`closePools()` fecha todos os pools da instância da biblioteca; uma operação
+posterior pode criá-los novamente. `clearConfigurationCache()` apenas descarta
+as configurações em cache, sem fechar conexões.
 
 O pool restaura estados JDBC usuais, como `autoCommit`, mas não desfaz comandos SQL
 que alteram a sessão, como `SET`, `USE` ou a criação de tabelas temporárias. Se um

@@ -23,7 +23,8 @@ Adicione a dependência ao projeto de automação:
 <summary>Outros gerenciadores de dependência</summary>
 
 Escolha o formato correspondente ao gerenciador usado no seu projeto. Os blocos
-abaixo usam a versão `4.0.0` e escopo de testes.
+abaixo usam a versão `4.0.0`. Declare a dependência na configuração de testes
+do gerenciador escolhido; fragmentos como Grape não definem um escopo Maven.
 
 <details>
 <summary>Gradle</summary>
@@ -130,14 +131,16 @@ test.with _('io.github.raialmeida:mindqa-db-commons:jar:4.0.0')
 
 Crie `src/test/resources/database.properties` no projeto consumidor e defina uma
 conexão padrão. Esse é o arquivo carregado automaticamente quando nenhum seletor
-de ambiente é informado. A biblioteca abre e fecha uma conexão por operação. Para
+de arquivo ou ambiente é informado. Por padrão, a biblioteca abre e fecha uma
+conexão física por operação. Para
 reutilizar conexões físicas, configure o pool conforme [Erros e solução de
 problemas](Erros-e-solução-de-problemas#pool-de-conexões-e-cache).
 
 Você pode manter todas as conexões no mesmo arquivo. O valor de
 `DB_DEFAULT_CONNECTION` define a conexão usada por `DatabaseService.select(...)`,
 `DatabaseService.execute(...)` e `DatabaseService.database(...)`. Ele é obrigatório
-para essas chamadas quando existem dois ou mais prefixos ou conexões nomeadas.
+para essas chamadas quando existem dois ou mais prefixos ou conexões nomeadas
+e não há uma configuração simples `DB_*`.
 Chamadas com `DatabaseService.connection("nome")` selecionam o destino explicitamente
 e não dependem dessa variável.
 
@@ -192,6 +195,11 @@ export DB_PASS=senha
 export DB_NAME=qa_database
 ```
 
+Este bloco usa somente variáveis de ambiente. Se mantiver o arquivo do exemplo
+anterior, `DB_DEFAULT_CONNECTION=postgresql` continuará selecionando `POSTGRESQL_*`.
+Para usar a configuração simples `DB_*` nesse caso, exporte também
+`DB_DEFAULT_CONNECTION=""`; o valor vazio substitui o seletor do arquivo.
+
 Depois, execute os testes normalmente. Por exemplo:
 
 ```bash
@@ -208,7 +216,8 @@ servidores simultâneos, consulte [[Múltiplas conexões e bases]].
 ### Várias conexões por variáveis de ambiente
 
 Quando existem várias conexões configuradas, cada variável com prefixo de banco
-altera somente aquele destino.
+altera somente aquele destino. O exemplo abaixo complementa o arquivo com os
+quatro motores mostrado acima: host, usuário, senha e base continuam vindo dele.
 
 ```bash
 export DB_DEFAULT_CONNECTION=postgresql
@@ -243,19 +252,19 @@ import io.mindqa.database.DatabaseService;
 DatabaseService.connection("replica")
         .select("SELECT * FROM clientes");
 ```
-Use os nomes ou aliases das colunas para acessar os valores do mapa.
+
+Use os nomes ou aliases das colunas para acessar os valores do mapa. O teste
+pressupõe `cliente-1` cadastrado com nome `Cliente QA`.
+
 ```java
 import io.mindqa.database.DatabaseService;
 import org.junit.jupiter.api.Test;
-
-import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @Test
 void deveConsultar() {
-    // Variáveis locais podem usar var. Os exemplos usam List<Map<String, Object>> explicitamente para deixar o tipo retornado por select() visível.
+    // var infere List<Map<String, Object>> para esta variável local.
     var clientes = DatabaseService.select(
             "SELECT nome FROM clientes WHERE id = ?", "cliente-1");
 
@@ -264,7 +273,8 @@ void deveConsultar() {
 }
 ```
 
-Depois de configurar o banco, execute uma operação diretamente no teste:
+Depois de configurar o banco, execute uma operação diretamente no teste.
+Para a asserção abaixo passar, prepare previamente o registro `cliente-001`:
 
 ```java
 import io.mindqa.database.DatabaseService;

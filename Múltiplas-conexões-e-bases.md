@@ -5,12 +5,13 @@ configuração e consultar todos no mesmo teste. Cada conexão possui seu própr
 tipo, servidor, credencial e base.
 
 Ao configurar dois ou mais prefixos, como `POSTGRESQL_*` e `SQLSERVER_*`, defina
-`DB_DEFAULT_CONNECTION` se alguma operação usar a conexão padrão. Esse seletor não
+`DB_DEFAULT_CONNECTION` se alguma operação usar a conexão padrão e não houver
+configuração simples `DB_*`. Esse seletor não
 é necessário quando todas as operações usam `DatabaseService.connection("nome")`.
 
 Antes de executar os exemplos, configure as conexões conforme a página
 [[Configuração por ambiente]]. Este documento mostra somente como selecionar os
-destinos pela API; não repete credenciais nem propriedades de conexão.
+destinos pelos métodos da biblioteca; não repete credenciais nem propriedades de conexão.
 
 ## Quatro conexões diferentes no mesmo teste
 
@@ -63,6 +64,9 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+String id = "cliente-1";
+String sql = "SELECT email FROM clientes WHERE id = ?";
+
 DatabaseClient postgres = DatabaseService.connection("postgresql");
 
 List<Map<String, Object>> clientes = postgres.database("qa_clientes")
@@ -100,6 +104,9 @@ import io.mindqa.database.DatabaseService;
 import java.util.List;
 import java.util.Map;
 
+String id = "cliente-1";
+String sql = "SELECT email FROM clientes WHERE id = ?";
+
 List<Map<String, Object>> principal = DatabaseService.connection("postgresql")
         .database("qa_clientes").select(sql, id);
 List<Map<String, Object>> replica = DatabaseService.connection("sqlserver")
@@ -117,11 +124,14 @@ cada destino, e o SQL deve respeitar o banco selecionado.
 ## Métodos disponíveis
 
 Use os métodos estáticos quando quiser trabalhar com a conexão padrão. Com várias
-conexões configuradas, ela é selecionada por `DB_DEFAULT_CONNECTION`:
+conexões nomeadas e sem configuração simples, defina `DB_DEFAULT_CONNECTION`:
 
 ```java
 import io.mindqa.database.DatabaseService;
 
+String id = "cliente-1";
+String nome = "Cliente atualizado";
+String sql = "SELECT email FROM clientes WHERE id = ?";
 String sqlUpdate = "UPDATE clientes SET nome = ? WHERE id = ?";
 
 DatabaseService.select(sql, id);
@@ -133,7 +143,8 @@ DatabaseService.database("qa_auditoria").execute(sqlUpdate, nome, id);
 `DatabaseService.database(nome)` troca somente a base da conexão padrão.
 
 Use `connection("nome")` quando o teste precisar escolher explicitamente um
-destino. O `DatabaseClient` retornado oferece os mesmos métodos:
+destino. Reutilizando as variáveis do bloco anterior, o `DatabaseClient`
+retornado oferece os mesmos métodos:
 
 ```java
 import io.mindqa.database.DatabaseClient;

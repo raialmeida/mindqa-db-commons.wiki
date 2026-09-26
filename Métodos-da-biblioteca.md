@@ -17,7 +17,8 @@ vêm da configuração.
 
 `DatabaseService.database(nome)` usa a conexão padrão. Após
 `DatabaseService.connection(nome)`, a chamada `database(nome)` preserva a conexão
-selecionada e troca apenas a base.
+selecionada e troca apenas a base. O exemplo pressupõe as conexões e bases
+configuradas, com o registro `cliente-1` preparado em cada destino.
 
 ```java
 import io.mindqa.database.DatabaseClient;
@@ -28,6 +29,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+String id = "cliente-1";
 List<Map<String, Object>> clientes = DatabaseService.select(
         "SELECT nome FROM clientes WHERE id = ?", id);
 assertEquals(1, clientes.size());
@@ -54,8 +56,8 @@ assertEquals(1, removidos);
 maiúsculas e espaços nas extremidades. O nome precisa corresponder a uma conexão
 configurada; o tipo do banco não é um parâmetro da query. Os clientes retornados
 são imutáveis e podem ser reutilizados. No Oracle, o nome da base é um
-*service name*. Se esse nome for nulo ou estiver em branco, a operação usa a
-base configurada.
+*service name*. Em qualquer motor, `database(null)` ou um nome em branco
+mantém a base definida na configuração.
 
 Passe os valores na ordem dos placeholders `?`. Para um único valor SQL `NULL`,
 use `(Object) null`. Placeholders substituem valores, não nomes de tabelas,

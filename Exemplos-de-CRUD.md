@@ -3,7 +3,9 @@
 `DatabaseService.select(sql, params)` retorna `List<Map<String, Object>>`.
 
 `DatabaseService.execute(sql, params)` executa `INSERT`, `UPDATE` ou `DELETE` e
-retorna a quantidade de linhas afetadas. Para usar outra base da conexão padrão:
+retorna a quantidade de linhas afetadas. Os dois primeiros exemplos pressupõem
+registros existentes; o primeiro usa uma tabela SQL Server. Para usar outra base
+da conexão padrão:
 
 ```java
 import io.mindqa.database.DatabaseService;
@@ -28,6 +30,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+String id = "cliente-1";
 List<Map<String, Object>> clientes = DatabaseService.connection("postgresql")
         .database("qa_clientes")
         .select("SELECT * FROM clientes WHERE id = ?", id);
@@ -45,10 +48,13 @@ Falhas JDBC lançam `DatabaseException`, com a mesma mensagem do driver e a
 Use sempre placeholders `?` para valores e passe os parâmetros separadamente.
 
 ## Ciclo completo
+
 Use os nomes ou aliases das colunas para acessar os valores do mapa.
 
 O exemplo usa a conexão padrão e valores parametrizados. Adapte a tabela aos
-campos da sua aplicação:
+campos da sua aplicação; os IDs deste exemplo são strings. Em testes reais,
+coloque a limpeza no teardown para executá-la mesmo se uma asserção falhar,
+como em [[Validação no banco]].
 
 ```java
 import io.mindqa.database.DatabaseService;
