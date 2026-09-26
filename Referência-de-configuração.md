@@ -24,15 +24,16 @@ Conexões nomeadas não herdam credenciais nem opções da configuração simple
 
 ## Campos por conexão
 
-Use as chaves `DB_*` no formato simples. Nos demais formatos, substitua `DB_`
-pelo prefixo escolhido; por exemplo, `DB_HOST` vira `POSTGRESQL_HOST` ou
-`DB_CONNECTIONS_PRINCIPAL_HOST`.
+Use as chaves `DB_*` para configurar uma conexão no formato simples. Para os
+demais formatos, aplique o prefixo correspondente; por exemplo, `DB_HOST` pode
+ser representado por `POSTGRESQL_HOST`, `DB_CONNECTIONS_PRINCIPAL_HOST` ou
+`POSTGRESQL_PRINCIPAL_HOST`.
 
 | Chave no formato simples | Obrigatória | Função |
 | --- | --- | --- |
-| `DB_TYPE` | Não | `sqlserver`, `postgres`/`postgresql`, `oracle` ou `mysql`. |
+| `DB_TYPE` | Não | `sqlserver`, `postgres`/`postgresql`, `oracle` ou `mysql`; padrão: `sqlserver`. |
 | `DB_HOST` | Sim | Host, IPv4 ou IPv6, sem porta ou URL. |
-| `DB_PORT` | Não | Porta de 1 a 65535; usa a porta do motor quando omitida. |
+| `DB_PORT` | Não | Porta de 1 a 65535; usa a porta padrão do motor quando omitida. |
 | `DB_USER` | Sim | Usuário da conexão. |
 | `DB_PASS` | Sim | Senha; um valor vazio é preservado. |
 | `DB_NAME` | Condicional | Base ou service name Oracle; dispensável ao usar `database(nome)`. |

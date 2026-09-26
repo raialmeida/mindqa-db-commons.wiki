@@ -65,6 +65,17 @@ colunas ou bases. O SQL deve respeitar o dialeto do banco escolhido.
 uma linha, indexada pelo nome ou alias das colunas, com os tipos retornados pelo
 JDBC. `execute` devolve a quantidade de linhas afetadas, não um ID gerado.
 
+Como a biblioteca requer Java 17, variáveis locais também podem usar `var`:
+
+```java
+var clientes = DatabaseService.select(
+        "SELECT nome, email FROM clientes WHERE id = ?", id);
+```
+
+Os exemplos usam `List<Map<String, Object>>` explicitamente para deixar visível o
+tipo retornado por `select()`. `var` não pode ser usado em atributos, parâmetros ou
+retornos de métodos.
+
 SQL nulo ou em branco, array de parâmetros nulo e nome de conexão inválido geram
 `IllegalArgumentException`. Configuração ausente ou ambígua e arquivo ilegível
 geram `IllegalStateException`. Falhas JDBC lançam `DatabaseException`, cuja

@@ -141,6 +141,10 @@ para essas chamadas quando existem dois ou mais prefixos ou conexões nomeadas.
 Chamadas com `DatabaseService.connection("nome")` selecionam o destino explicitamente
 e não dependem dessa variável.
 
+No arquivo, também são aceitas chaves com pontos e letras minúsculas, como
+`postgresql.host` e `oracle.pass`. Variáveis de ambiente usam as chaves equivalentes
+em maiúsculas e com sublinhado, como `POSTGRESQL_HOST` e `ORACLE_PASS`.
+
 ```properties
 DB_DEFAULT_CONNECTION=postgresql
 
@@ -175,8 +179,9 @@ conexões no mesmo teste, consulte [[Múltiplas conexões e bases]].
 
 ## Configuração por variáveis de ambiente
 
-Também é possível configurar uma conexão exportando as variáveis no mesmo terminal
-que executará o Maven. Neste caso, não é necessário criar um arquivo `.properties`:
+Também é possível configurar uma conexão por variáveis de ambiente, sem criar um
+arquivo `.properties`. Defina-as no processo que executará os testes, seja pelo
+terminal, pela IDE, pelo pipeline ou pelo gerenciador de build:
 
 ```bash
 export DB_TYPE=postgres
@@ -185,17 +190,25 @@ export DB_PORT=5432
 export DB_USER=qa_user
 export DB_PASS=senha
 export DB_NAME=qa_database
+```
 
+Depois, execute os testes normalmente. Por exemplo:
+
+```bash
+# Maven
 mvn test
+
+# Gradle
+./gradlew test
 ```
 
 As variáveis de ambiente têm prioridade sobre os valores do arquivo. Para vários
-servidores simultâneos, use conexões nomeadas conforme a página de configuração.
+servidores simultâneos, consulte [[Múltiplas conexões e bases]].
 
 ### Várias conexões por variáveis de ambiente
 
-Quando o arquivo contém várias conexões, cada variável com prefixo de banco altera
-somente aquele destino.
+Quando existem várias conexões configuradas, cada variável com prefixo de banco
+altera somente aquele destino.
 
 ```bash
 export DB_DEFAULT_CONNECTION=postgresql
@@ -242,7 +255,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @Test
 void deveConsultar() {
-    List<Map<String, Object>> clientes = DatabaseService.select(
+    // Variáveis locais podem usar var. Os exemplos usam List<Map<String, Object>> explicitamente para deixar o tipo retornado por select() visível.
+    var clientes = DatabaseService.select(
             "SELECT nome FROM clientes WHERE id = ?", "cliente-1");
 
     assertEquals(1, clientes.size());

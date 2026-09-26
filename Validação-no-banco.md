@@ -3,7 +3,7 @@
 Embora o exemplo use RestAssured, a biblioteca é independente de framework e pode
 ser usada em qualquer automação de testes Java. Ela funciona com JUnit, TestNG,
 Cucumber, Selenium, Playwright para Java ou uma suíte própria, desde que o projeto
-tenha acesso ao banco configurado. A API pode validar dados antes ou depois de uma
+tenha acesso ao banco configurado. Pode validar dados antes ou depois de uma
 ação realizada por qualquer ferramenta.
 
 ## RestAssured
@@ -73,9 +73,10 @@ class ConsultaClienteTest {
 }
 ```
 
-Se uma asserção puder interromper o fluxo, faça a limpeza no mecanismo de teardown
-da sua suíte. A conexão configurada no teste deve apontar para a mesma base usada
-pela API.
+Como uma asserção com falha interrompe o método de teste, faça a limpeza em um
+`@AfterEach`, `@AfterAll` ou outro mecanismo de teardown adequado à sua suíte. A
+conexão deve apontar para o destino onde o dado que será validado foi persistido,
+como a base usada pela API ou uma réplica quando esse for o objetivo do teste.
 
 ## Outros contextos de automação
 
