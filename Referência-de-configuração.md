@@ -23,7 +23,7 @@ Para `DatabaseService.select`, `execute` ou `database`, a escolha segue esta ord
 4. Com várias conexões nomeadas e sem configuração simples, é necessário definir `DB_DEFAULT_CONNECTION`.
 
 `connection(nome)` sempre escolhe o destino explicitamente e não depende do padrão.
-O nome pode ser, por exemplo, `principal` ou `postgresql`.
+O nome pode ser, por exemplo, `principal` ou `postgresBase`.
 
 Conexões nomeadas não herdam credenciais nem opções da configuração simples.
 No formato `DB_CONNECTIONS_<NOME>_*`, `TYPE` ausente também usa SQL Server;
