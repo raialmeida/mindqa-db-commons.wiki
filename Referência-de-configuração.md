@@ -29,7 +29,7 @@ Conexões nomeadas não herdam credenciais nem opções da configuração simple
 No formato `DB_CONNECTIONS_<NOME>_*`, `TYPE` ausente também usa SQL Server;
 para outro motor, informe `TYPE` ou use um prefixo que permita inferir o tipo.
 
-## Campos por conexão
+## Variáveis por conexão
 
 Use as chaves `DB_*` para configurar uma conexão no formato simples. Para os
 demais formatos, aplique o prefixo correspondente; por exemplo, `DB_HOST` pode
