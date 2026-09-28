@@ -13,7 +13,6 @@ seleção. A biblioteca não interpola `${VAR}` dentro do arquivo.
 | Simples | `DB_TYPE=postgres`, `DB_HOST=localhost` | Chamadas estáticas usam esta configuração quando não há `DB_DEFAULT_CONNECTION`; `DB_TYPE` ausente usa SQL Server. |
 | Por motor | `POSTGRESQL_HOST=localhost` | `connection("postgresql")`; o tipo é inferido do prefixo. |
 | Nomeada | `DB_CONNECTIONS_PRINCIPAL_TYPE=postgres`, `DB_CONNECTIONS_PRINCIPAL_HOST=localhost` | `connection("principal")`. |
-| Nomeada por motor | `POSTGRESQL_PRINCIPAL_HOST=localhost` | `connection("principal")`; o tipo é inferido. |
 
 Os prefixos por motor são `SQLSERVER_`, `POSTGRESQL_`, `ORACLE_` e `MYSQL_`.
 Para `DatabaseService.select`, `execute` ou `database`, a escolha segue esta ordem:
