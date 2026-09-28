@@ -33,8 +33,7 @@ para outro motor, informe `TYPE` ou use um prefixo que permita inferir o tipo.
 
 Use as chaves `DB_*` para configurar uma conexão no formato simples. Para os
 demais formatos, aplique o prefixo correspondente; por exemplo, `DB_HOST` pode
-ser representado por `POSTGRESQL_HOST`, `DB_CONNECTIONS_PRINCIPAL_HOST` ou
-`POSTGRESQL_PRINCIPAL_HOST`.
+ser representado por `POSTGRESQL_HOST` ou `DB_CONNECTIONS_PRINCIPAL_HOST`.
 
 | Chave no formato simples | Obrigatória | Função |
 | --- | --- | --- |
