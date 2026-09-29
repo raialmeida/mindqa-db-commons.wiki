@@ -37,7 +37,11 @@ configuração simples `DB_*`. Para uma conexão nomeada, use
 `DB_CONNECTIONS_<NOME>_POOL_*`; para uma conexão por tipo, use por exemplo
 `POSTGRESQL_POOL_*` ou `POSTGRESQL_PRINCIPAL_POOL_*`. Mesmo que uma conexão
 nomeada seja escolhida por `DB_DEFAULT_CONNECTION`, ela não herda `DB_POOL_*`.
-O pool é criado na primeira operação da conexão que o habilitou. Conexões nomeadas,
+O pool é criado na primeira operação da conexão que o habilitou. Nos logs do HikariCP,
+o nome segue `<conexão>-<base>-<número>`; a configuração simples usa o motor
+normalizado como conexão, por exemplo `postgresql-qa_database-1`. O número
+identifica a instância do pool sem expor credenciais. Caracteres fora de
+letras, números, ponto, hífen e sublinhado são substituídos por `_`. Conexões nomeadas,
 bases, credenciais ou opções diferentes podem gerar pools separados. Há um limite
 de 32 pools por instância da biblioteca; destinos adicionais usam conexões diretas.
 
@@ -80,6 +84,11 @@ Não chame `closePools()` em `@AfterEach` se quiser reutilizar conexões entre t
 `closePools()` fecha todos os pools da instância da biblioteca; uma operação
 posterior pode criá-los novamente. `clearConfigurationCache()` apenas descarta
 as configurações em cache, sem fechar conexões.
+
+Ao fechar um pool, a biblioteca aguarda o `LOGIN_TIMEOUT_SECONDS` configurado para
+as tarefas internas de criação de conexão terminarem. Quando o valor é `0`, usa
+cinco segundos apenas nesse encerramento; o timeout padrão do driver permanece
+inalterado.
 
 O pool restaura estados JDBC usuais, como `autoCommit`, mas não desfaz comandos SQL
 que alteram a sessão, como `SET`, `USE` ou a criação de tabelas temporárias. Se um

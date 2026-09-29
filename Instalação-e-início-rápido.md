@@ -14,7 +14,7 @@ Adicione a dependência ao projeto de automação:
 <dependency>
     <groupId>io.github.raialmeida</groupId>
     <artifactId>mindqa-db-commons</artifactId>
-    <version>4.0.0</version>
+    <version>4.0.1</version>
     <scope>test</scope>
 </dependency>
 ```
@@ -23,14 +23,14 @@ Adicione a dependência ao projeto de automação:
 <summary>Outros gerenciadores de dependência</summary>
 
 Escolha o formato correspondente ao gerenciador usado no seu projeto. Os blocos
-abaixo usam a versão `4.0.0`. Declare a dependência na configuração de testes
+abaixo usam a versão `4.0.1`. Declare a dependência na configuração de testes
 do gerenciador escolhido; fragmentos como Grape não definem um escopo Maven.
 
 <details>
 <summary>Gradle</summary>
 
 ```groovy
-testImplementation 'io.github.raialmeida:mindqa-db-commons:4.0.0'
+testImplementation 'io.github.raialmeida:mindqa-db-commons:4.0.1'
 ```
 
 Para encaminhar `db.config` e `db.env` à JVM que executa os testes, adicione ao
@@ -78,7 +78,7 @@ DB_ENV=hml ./gradlew test
 <summary>SBT</summary>
 
 ```scala
-libraryDependencies += "io.github.raialmeida" % "mindqa-db-commons" % "4.0.0" % Test
+libraryDependencies += "io.github.raialmeida" % "mindqa-db-commons" % "4.0.1" % Test
 ```
 </details>
 
@@ -87,7 +87,7 @@ libraryDependencies += "io.github.raialmeida" % "mindqa-db-commons" % "4.0.0" % 
 
 ```scala
 def ivyDeps = Agg(
-  ivy"io.github.raialmeida:mindqa-db-commons:4.0.0"
+  ivy"io.github.raialmeida:mindqa-db-commons:4.0.1"
 )
 ```
 </details>
@@ -98,7 +98,7 @@ def ivyDeps = Agg(
 ```xml
 <dependency org="io.github.raialmeida"
             name="mindqa-db-commons"
-            rev="4.0.0"
+            rev="4.0.1"
             conf="test" />
 ```
 </details>
@@ -107,7 +107,7 @@ def ivyDeps = Agg(
 <summary>Grape</summary>
 
 ```groovy
-@Grab(group='io.github.raialmeida', module='mindqa-db-commons', version='4.0.0')
+@Grab(group='io.github.raialmeida', module='mindqa-db-commons', version='4.0.1')
 ```
 </details>
 
@@ -115,7 +115,7 @@ def ivyDeps = Agg(
 <summary>Leiningen</summary>
 
 ```clojure
-:dependencies [[io.github.raialmeida/mindqa-db-commons "4.0.0"]]
+:dependencies [[io.github.raialmeida/mindqa-db-commons "4.0.1"]]
 ```
 </details>
 
@@ -123,7 +123,7 @@ def ivyDeps = Agg(
 <summary>Buildr</summary>
 
 ```ruby
-test.with _('io.github.raialmeida:mindqa-db-commons:jar:4.0.0')
+test.with _('io.github.raialmeida:mindqa-db-commons:jar:4.0.1')
 ```
 </details>
 
