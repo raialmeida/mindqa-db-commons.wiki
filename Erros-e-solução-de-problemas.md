@@ -38,12 +38,20 @@ configuração simples `DB_*`. Para uma conexão nomeada, use
 `POSTGRESQL_POOL_*` ou `POSTGRESQL_PRINCIPAL_POOL_*`. Mesmo que uma conexão
 nomeada seja escolhida por `DB_DEFAULT_CONNECTION`, ela não herda `DB_POOL_*`.
 O pool é criado na primeira operação da conexão que o habilitou. Nos logs do HikariCP,
-o nome segue `<conexão>-<base>-<número>`; a configuração simples usa o motor
-normalizado como conexão, por exemplo `postgresql-qa_database-1`. O número
+o nome segue `<conexão>-<base> pool-<número>`; a configuração simples usa o motor
+normalizado como conexão, por exemplo `postgresql-qa_database pool-1`. O número
 identifica a instância do pool sem expor credenciais. Caracteres fora de
 letras, números, ponto, hífen e sublinhado são substituídos por `_`. Conexões nomeadas,
 bases, credenciais ou opções diferentes podem gerar pools separados. Há um limite
 de 32 pools por instância da biblioteca; destinos adicionais usam conexões diretas.
+
+Os logs do HikariCP dependem de uma implementação SLF4J no projeto consumidor,
+como Logback, Log4j2 com integração SLF4J ou `slf4j-simple`. Configure o logger
+`com.zaxxer.hikari` em `INFO` para visualizar início e encerramento dos pools,
+ou em `DEBUG` para detalhes e estatísticas. A biblioteca não inclui uma
+implementação de logging; sem ela, o pool continua funcionando, mas seus logs
+não são exibidos. Se o projeto já possui logging configurado, confira o nível
+desse logger e a saída de logs habilitada.
 
 Para uma conexão nomeada, aplique o prefixo dela. Por exemplo:
 
