@@ -13,7 +13,7 @@ seleção. A biblioteca não interpola `${VAR}` dentro do arquivo.
 | Simples | `DB_TYPE=postgres`, `DB_HOST=localhost` | Chamadas estáticas usam esta configuração quando não há `DB_DEFAULT_CONNECTION`; `DB_TYPE` ausente usa SQL Server. |
 | Por motor | `POSTGRESQL_HOST=localhost` | `connection("postgresql")`; o tipo é inferido do prefixo. |
 | Nomeada | `DB_CONNECTIONS_PRINCIPAL_TYPE=postgres`, `DB_CONNECTIONS_PRINCIPAL_HOST=localhost` | `connection("principal")`. |
-| Nomeada por motor | `POSTGRESQL_PRINCIPAL_HOST=localhost` | `connection("principal")`; o tipo é inferido. |
+| Nomeada por motor | `POSTGRESQL_PRINCIPAL_HOST=localhost` | `connection("principal")`; o tipo é inferido do prefixo. |
 
 Os prefixos por motor são `SQLSERVER_`, `POSTGRESQL_`, `ORACLE_` e `MYSQL_`.
 Para `DatabaseService.select`, `execute` ou `database`, a escolha segue esta ordem:
@@ -24,13 +24,13 @@ Para `DatabaseService.select`, `execute` ou `database`, a escolha segue esta ord
 4. Com várias conexões nomeadas e sem configuração simples, é necessário definir `DB_DEFAULT_CONNECTION`.
 
 `connection(nome)` sempre escolhe o destino explicitamente e não depende do padrão.
-O nome pode ser, por exemplo, `principal` ou `postgresql`.
+O nome pode ser, por exemplo, `principal` ou `postgresBase`.
 
 Conexões nomeadas não herdam credenciais nem opções da configuração simples.
 No formato `DB_CONNECTIONS_<NOME>_*`, `TYPE` ausente também usa SQL Server;
 para outro motor, informe `TYPE` ou use um prefixo que permita inferir o tipo.
 
-## Campos por conexão
+## Variáveis por conexão
 
 Use as chaves `DB_*` para configurar uma conexão no formato simples. Para os
 demais formatos, aplique o prefixo correspondente; por exemplo, `DB_HOST` pode
