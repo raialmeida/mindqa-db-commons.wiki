@@ -180,6 +180,52 @@ Nesse exemplo, as chamadas estáticas usam PostgreSQL. Para trocar o padrão, al
 `DB_DEFAULT_CONNECTION` para `sqlserver`, `mysql` ou `oracle`. Para usar as quatro
 conexões no mesmo teste, consulte [[Múltiplas conexões e bases]].
 
+## Uso
+
+Depois de configurar o banco, importe `DatabaseService` e use os métodos estáticos
+para operar sobre a conexão definida em `DB_DEFAULT_CONNECTION`. Use placeholders
+`?` no SQL e passe os valores como argumentos adicionais; a biblioteca prepara os
+parâmetros e gerencia a abertura e o fechamento da conexão.
+
+Para consultar dados, use `select`. O método retorna uma lista em que cada mapa
+representa uma linha, e os valores podem ser acessados pelo nome ou alias da
+coluna. O exemplo pressupõe que o cliente `cliente-1` já existe com o nome
+`Cliente QA`:
+
+```java
+import io.mindqa.database.DatabaseService;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+@Test
+void deveConsultar() {
+    // var infere List<Map<String, Object>> para esta variável local.
+    var clientes = DatabaseService.select(
+            "SELECT nome FROM clientes WHERE id = ?", "cliente-1");
+
+    assertEquals(1, clientes.size());
+    assertEquals("Cliente QA", clientes.get(0).get("nome"));
+}
+```
+
+Para executar `INSERT`, `UPDATE` ou `DELETE`, use `execute`. O retorno informa a
+quantidade de registros afetados. Para a asserção abaixo passar, o registro
+`cliente-001` deve existir previamente:
+
+```java
+import io.mindqa.database.DatabaseService;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+int removidos = DatabaseService.execute(
+        "DELETE FROM clientes WHERE id = ?", "cliente-001");
+assertEquals(1, removidos);
+```
+
+Para exemplos de inserção, atualização e ciclo completo, consulte
+[[Exemplos de CRUD]].
+
 ## Configuração por variáveis de ambiente
 
 Também é possível configurar uma conexão por variáveis de ambiente, sem criar um
@@ -252,38 +298,3 @@ import io.mindqa.database.DatabaseService;
 DatabaseService.connection("replica")
         .select("SELECT * FROM clientes");
 ```
-
-Use os nomes ou aliases das colunas para acessar os valores do mapa. O teste
-pressupõe `cliente-1` cadastrado com nome `Cliente QA`.
-
-```java
-import io.mindqa.database.DatabaseService;
-import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
-@Test
-void deveConsultar() {
-    // var infere List<Map<String, Object>> para esta variável local.
-    var clientes = DatabaseService.select(
-            "SELECT nome FROM clientes WHERE id = ?", "cliente-1");
-
-    assertEquals(1, clientes.size());
-    assertEquals("Cliente QA", clientes.get(0).get("nome"));
-}
-```
-
-Depois de configurar o banco, execute uma operação diretamente no teste.
-Para a asserção abaixo passar, prepare previamente o registro `cliente-001`:
-
-```java
-import io.mindqa.database.DatabaseService;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
-int removidos = DatabaseService.execute(
-        "DELETE FROM clientes WHERE id = ?", "cliente-001");
-assertEquals(1, removidos);
-```
-
-O método retorna a quantidade de registros afetados.

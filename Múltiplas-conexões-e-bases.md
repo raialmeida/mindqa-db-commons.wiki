@@ -161,3 +161,61 @@ banco.database("qa_loja").execute(sqlUpdate, nome, id);
 a quantidade de linhas afetadas; valide esse valor para confirmar que o registro
 esperado foi alterado ou removido. Falhas JDBC lançam `DatabaseException` e
 preservam a `SQLException` original como causa.
+
+## Conexões nomeadas
+
+Conexões nomeadas usam identificadores definidos pelo projeto, como por exemplo `principal`,
+`replica` ou `financeiro`, em vez do nome do motor. Isso permite configurar mais
+de uma conexão do mesmo tipo e selecionar cada destino pelo papel que ele exerce
+na automação.
+
+O exemplo abaixo configura dois servidores PostgreSQL usando formatos diferentes.
+Na conexão `principal`, o prefixo genérico `DB_CONNECTIONS_<NOME>_` exige `TYPE`
+para definir o driver. Na conexão `replica`, o prefixo
+`POSTGRESQL_<NOME>_` já identifica o motor e dispensa essa propriedade:
+
+```properties
+DB_DEFAULT_CONNECTION=principal
+
+DB_CONNECTIONS_PRINCIPAL_TYPE=postgres
+DB_CONNECTIONS_PRINCIPAL_HOST=principal.qa.interno
+DB_CONNECTIONS_PRINCIPAL_PORT=5432
+DB_CONNECTIONS_PRINCIPAL_USER=qa_user
+DB_CONNECTIONS_PRINCIPAL_PASS=senha
+DB_CONNECTIONS_PRINCIPAL_NAME=qa_database
+
+POSTGRESQL_REPLICA_HOST=replica.qa.interno
+POSTGRESQL_REPLICA_PORT=5432
+POSTGRESQL_REPLICA_USER=qa_user
+POSTGRESQL_REPLICA_PASS=senha
+POSTGRESQL_REPLICA_NAME=qa_database
+```
+
+Como `principal` foi definida em `DB_DEFAULT_CONNECTION`, os métodos estáticos
+usam essa conexão. Para escolher outro destino, passe o nome configurado para
+`connection(nome)`:
+
+```java
+import io.mindqa.database.DatabaseService;
+
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+String id = "cliente-1";
+String sql = "SELECT email FROM clientes WHERE id = ?";
+
+List<Map<String, Object>> principal = DatabaseService.select(sql, id);
+List<Map<String, Object>> replica = DatabaseService.connection("replica")
+        .select(sql, id);
+
+assertEquals(1, principal.size());
+assertEquals(1, replica.size());
+assertEquals(principal.get(0).get("email"), replica.get(0).get("email"));
+```
+
+Cada conexão nomeada possui configuração independente e não herda credenciais
+da conexão padrão. O nome aceita letras ASCII e números, deve começar com uma
+letra e não diferencia maiúsculas de minúsculas durante a seleção. Consulte
+[[Referência de configuração]] para outros formatos de prefixo e propriedades.
